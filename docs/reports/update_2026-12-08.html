@@ -10,7 +10,7 @@ figure{margin:6pt 0}img{width:100%}figcaption{font-size:8.5pt;color:#444}ol{padd
 <li>Aging step: each transistor's threshold-voltage shift after 1, 5 and 10 years is computed from a published NBTI model, applied to that transistor alone (ngspice delvto), and the circuit is simulated again.</li>
 <li>Aging + Monte Carlo: 1000 runs. Each run draws SKY130 process mismatch and, separately, how much that pMOS ages, so the result after 10 years is a distribution, the same way mismatch Monte Carlo is run.</li>
 </ol>
-<p>The scripts were written with an AI coding assistant, as stated in the proposal. All code, settings and raw results are on GitHub: github.com/bhavveeee/Aging-SOP (results/2026-12-08_inverter_summary).</p>
+<p>All code, settings and raw results are on GitHub: github.com/bhavveeee/Aging-SOP (results/2026-12-08_inverter_summary).</p>
 <h2>Where the aging numbers come from</h2>
 <p>No open process kit publishes aging data, so every constant is taken from a paper, with the page or table noted in the repository.</p>
 <p>NBTI rate: Yang et al., Micromachines 13(5):808, 2022, measured on a 130 nm pMOS (tox 2 nm). Time exponent n = 0.28, activation energy 0.24 eV, voltage factor C = 3.42 V, anchor 10.16 mV after 3000 s at -2.0 V and 125 C. As a check, the model gives the paper's own lifetime claim (18.7 years to 100 mV at -1.2 V, 125 C) as 19.6 years.</p>
