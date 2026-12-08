@@ -1,0 +1,37 @@
+# !!! PLACEHOLDER VALUES FOR TESTING THE CODE ONLY !!!
+# These are NOT taken from any paper. They only make the shifts land in a
+# plausible tens-of-mV range so the flow can be exercised end to end.
+# Never report results computed with this file. Replace with a cited set
+# (see models/README.md) before any result goes into the paper.
+stress_temp_c: 85
+
+bti:
+  p:            # NBTI
+    enabled: true
+    n: 0.2
+    Ea: 0.1
+    gamma: 3.0
+    vref: 1.0
+    anchor: {dvth: 0.030, seconds: 3.156e8, vgs: 1.8, temp_c: 85}
+  n:            # PBTI (weak in SiON oxides)
+    enabled: true
+    n: 0.2
+    Ea: 0.1
+    gamma: 3.0
+    vref: 1.0
+    anchor: {dvth: 0.005, seconds: 3.156e8, vgs: 1.8, temp_c: 85}
+
+hci:
+  n:
+    enabled: true
+    n: 0.45
+    B: 10.0          # V, in exp(-B/Vds)
+    k_mu: 1.0        # dmu/mu per volt of HCI dVth
+    anchor: {dvth: 0.020, seconds: 3.156e8, id_per_w: 500.0, vds: 1.8}
+  p:
+    enabled: false
+
+variability:
+  enabled: true
+  eta_ref: 0.002     # V, mean shift per defect at area_ref
+  area_ref: 1.5e-13  # m^2 (1 um x 0.15 um)

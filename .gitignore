@@ -13,3 +13,5 @@ __pycache__/
 *.raw
 *.log
 spice.out
+# code-test runs with placeholder constants are never committed
+results/*PLACEHOLDER*/

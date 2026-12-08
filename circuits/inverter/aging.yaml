@@ -1,0 +1,23 @@
+# Aging analysis set-up for the SKY130 inverter.
+pdk: sky130
+netlist: inverter.sp
+
+# Mission profile (design choice, confirm with Prof. Kumar): the inverter
+# toggles continuously at 500 MHz with 50 % input duty, at 85 C, for its life.
+stress:
+  analysis: "tran 2p 4n"
+  window: [2.0e-9, 4.0e-9]   # one full period after start-up
+  temp_c: 85
+
+measure_temp_c: 27
+
+analyses:
+  - cmd: "dc VIN 0 1.8 1m"
+    measures:
+      vm: "meas dc vm when v(out)=v(in)"
+  - cmd: "tran 1p 4.5n"
+    measures:
+      tphl: "meas tran tphl trig v(in) val=0.9 rise=2 targ v(out) val=0.9 fall=2"
+      tplh: "meas tran tplh trig v(in) val=0.9 fall=2 targ v(out) val=0.9 rise=2"
+      tfall: "meas tran tfall trig v(out) val=1.62 fall=2 targ v(out) val=0.18 fall=2"
+      trise: "meas tran trise trig v(out) val=0.18 rise=2 targ v(out) val=1.62 rise=2"
