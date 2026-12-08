@@ -1,0 +1,58 @@
+{
+  "fresh": {
+    "xmp": {
+      "dvth": 0.0,
+      "dvth_bti": 0.0,
+      "dvth_hci": 0.0,
+      "mu_factor": 1.0
+    },
+    "xmn": {
+      "dvth": 0.0,
+      "dvth_bti": 0.0,
+      "dvth_hci": 0.0,
+      "mu_factor": 1.0
+    }
+  },
+  "1y": {
+    "xmp": {
+      "dvth_bti": 0.04047873810636769,
+      "dvth_hci": 0.0,
+      "dvth": 0.04047873810636769,
+      "mu_factor": 1.0
+    },
+    "xmn": {
+      "dvth_bti": 0.0,
+      "dvth_hci": 0.0,
+      "dvth": 0.0,
+      "mu_factor": 1.0
+    }
+  },
+  "5y": {
+    "xmp": {
+      "dvth_bti": 0.06352410668641117,
+      "dvth_hci": 0.0,
+      "dvth": 0.06352410668641117,
+      "mu_factor": 1.0
+    },
+    "xmn": {
+      "dvth_bti": 0.0,
+      "dvth_hci": 0.0,
+      "dvth": 0.0,
+      "mu_factor": 1.0
+    }
+  },
+  "10y": {
+    "xmp": {
+      "dvth_bti": 0.07713064537440564,
+      "dvth_hci": 0.0,
+      "dvth": 0.07713064537440564,
+      "mu_factor": 1.0
+    },
+    "xmn": {
+      "dvth_bti": 0.0,
+      "dvth_hci": 0.0,
+      "dvth": 0.0,
+      "mu_factor": 1.0
+    }
+  }
+}
