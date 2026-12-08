@@ -24,12 +24,31 @@ Applying [Y22] to SKY130 (pfet_01v8 toxe = 4.23 nm, from `sky130_fd_pr__pfet_01v
 
 Supporting ranges (review, not used directly) [JPL]: M. White, J. B. Bernstein, "Microelectronics Reliability: Physics-of-Failure Based Modeling and Lifetime Evaluation", JPL Publication 08-5, 2008, https://nepp.nasa.gov/files/16365/08_102_4_%20JPL_White.pdf: NBTI n "ranges from 0.15 [to] 0.3 with a typical value of 0.25" (pp. 142-143); Ea_NBTI reported "from 0.1 eV to 0.84 eV" (p. 183). [Y22]'s n = 0.28 and Ea = 0.24 eV sit inside both ranges.
 
+## Aging spread between devices (Kaczer defect-centric model)
+
+Source [K10]: B. Kaczer, T. Grasser, Ph. J. Roussel, J. Franco, R. Degraeve, L.-A. Ragnarsson, E. Simoen, G. Groeseneken, H. Reisinger, "Origin of NBTI Variability in Deeply Scaled pFETs", IEEE IRPS 2010, pp. 26-32, DOI 10.1109/IRPS.2010.5488856 (read in full, copy supplied by Bhavya).
+Devices: pFETs, nominal L = 70 nm, W = 90 nm, HfO2 with EOT = 0.8 nm, T = 125 C (Sec. II).
+
+| Item | Value | Source and location | Quote |
+| --- | --- | --- | --- |
+| Model | defects per device ~ Poisson(N); each defect's shift ~ exponential, mean eta | [K10] Eqs. 1, 5, 6 | "a convolution of exponential distributions of uncorrelated individual charged defects Poisson-distributed in number" |
+| Mean, variance | <dVth> = N eta; sigma^2 = 2 N eta^2 | [K10] Eqs. 8, 9 | |
+| eta_ref | 4.75 mV | [K10] Sec. III.B, Fig. 4b | "average dVth shift per single discharge eta = 4.75+/-0.3 mV in our devices" |
+| Area scaling | eta proportional to 1/(L W) | [K10] Sec. IV.C, Fig. 9 | "N and eta are respectively directly and inversely proportional to LxW" |
+
+Scaling to SKY130 (assumption): eta = eta_ref x (EOT/0.8 nm) x (6.3e-15 m^2 / (W L)), the linear EOT factor following the charge-sheet picture (dVth per charge = q/(Cox A)). For the inverter pMOS (2 x 0.15 um, 4.23 nm): eta = 0.53 mV. The plain charge-sheet value q EOT/(eps_ox W L) = 0.065 mV is a lower bound (mode `charge_sheet`). [K10] measured eta well above the charge-sheet value in its devices ("dVth of less than 2 mV would be expected based on a simple charge sheet approximation", Sec. III.A).
+
+## HCI: what is known so far
+
+Model form and constants (no absolute magnitude): [W07] W. Wang, V. Reddy, A. T. Krishnan, R. Vattikonda, S. Krishnan, Y. Cao, "An Integrated Modeling Paradigm of Circuit Reliability for 65nm CMOS Technology", IEEE CICC 2007, pp. 511-514 (read in full, copy supplied by Bhavya). Table I: dVth_CHC = (q/Cox) K2 sqrt(Qi) exp(Eox/E02) exp(-phi_it/(q lambda Em)) t^n'; Table II: K2 = 1.7e8 nm C^-0.5, E02 = 0.8 V/nm, phi_it = 3.7 eV, lambda = 7.8 nm, l = 17 nm, Em = (Vds - Vdsat)/l, Esat = 0.011 V/nm; Sec. II.B: "In CHC, the time exponential constant n' is 0.45". Mobility: mu = mu_eff/(1 + alpha Nit)^m, alpha = 5, m = 1.6, Nit = dVth Cox/q. All of [W07]'s figures are in arbitrary units, and the units of K2 and alpha are not fully specified, so [W07] gives the voltage and time dependence but not an absolute HCI shift.
+
+Absolute magnitude candidate: [H11] Hoff et al., FERMILAB-CONF-11-642-PPD: 130 nm, 1.5 V, tox 2.3 nm nMOS (0.64/0.13 um); stress at "VGS = VDS/2" (Sec. IV); end of life "a 10% reduction in transconductance" (Sec. III); 20 years reached at VDS <= 1.59 V at room temperature. The gm loss mixes Vth and mobility damage and the per-voltage data are only in figures, so it is not yet turned into a dVth anchor.
+
 ## Not yet sourced (switched off in the cited parameter sets)
 
 | Item | Status | Where to look next |
 | --- | --- | --- |
 | PBTI (nMOS) | no data | Parihar et al. TED 2018; Wang/Cao TDMR 2007 (IEEE, needs BITS library) |
-| HCI anchor for 130 nm nMOS at room temperature | partial: Hoff et al., FERMILAB-CONF-11-642 (2011) give 20-year life (10 % gm loss) for Vds <= 1.59 V at room temperature, 130 nm 1.5 V, tox 2.3 nm, W/L 0.64/0.13 um, but no Vgs stress condition or time-resolved dVth was extracted yet | re-read Hoff 2011 stress conditions; Hu et al. JSSC 1985; Wang TDMR 2007 |
+| HCI absolute magnitude (see section above) | partial: Hoff et al., FERMILAB-CONF-11-642 (2011) give 20-year life (10 % gm loss) for Vds <= 1.59 V at room temperature, 130 nm 1.5 V, tox 2.3 nm, W/L 0.64/0.13 um, but no Vgs stress condition or time-resolved dVth was extracted yet | re-read Hoff 2011 stress conditions; Hu et al. JSSC 1985; Wang TDMR 2007 |
 | HCI Vds acceleration B | JPL Table 5.1 gives "HCI 16" for a 0.13 um example (equation form not legible in the PDF) | confirm equation form in JPL 08-5 Eq. 5.7 |
 | AC/DC NBTI ratio (recovery) | no number; flow uses effective stress time (no recovery), an overestimate | Mahapatra group papers; Grasser/TU Wien |
-| Aging variability eta (Kaczer defect-centric) | no number | Kaczer et al. IRPS 2010 (IEEE, needs BITS library) |

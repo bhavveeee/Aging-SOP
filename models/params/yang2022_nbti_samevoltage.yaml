@@ -5,7 +5,7 @@
 # Device: 130 nm PDSOI core pMOS, 1.2 V, tox 2 nm, W/L 0.5/0.13 um (Table 1).
 # Case "samevoltage": Same gate voltage as the measured device (ignores SKY130's thicker oxide): UPPER bound.
 # SKY130 pfet_01v8 toxe = 4.23 nm (sky130_fd_pr__pfet_01v8__tt.pm3.spice).
-# Not modelled in this set (no cited data found yet): PBTI, HCI, aging variability.
+# Aging spread: Kaczer et al., IRPS 2010. Not modelled (no usable cited data yet): PBTI, HCI.
 stress_temp_c: 85      # mission-profile choice (see circuits/*/aging.yaml); not from the paper
 
 bti:
@@ -36,7 +36,12 @@ hci:
   p:
     enabled: false
 
-variability:
-  enabled: false     # Kaczer eta not found yet; Monte Carlo = PDK mismatch + mean aging
-  eta_ref: 0.0
-  area_ref: 1.0
+variability:          # Kaczer et al., IRPS 2010 (defect-centric model)
+  enabled: true
+  mode: kaczer_scaled  # or charge_sheet (lower bound on spread)
+  eta_ref: 4.75e-3     # V, Sec. III.B / Fig. 4b: "eta = 4.75+/-0.3 mV"
+  eot_ref: 0.8e-9      # m, Sec. II: "HfO2 dielectrics with EOT = 0.8 nm"
+  area_ref: 6.3e-15    # m^2, Sec. II: nominal L = 70 nm x W = 90 nm
+  eot:                 # SKY130 toxe (tt .pm3.spice models)
+    p: 4.23e-9
+    n: 4.148e-9

@@ -22,10 +22,12 @@ Read in full (8 Dec 2026):
 4. [H15] J. R. Hoff et al., "Cryogenic Lifetime Studies of 130 nm and 65 nm CMOS Technologies for High-Energy Physics Experiments", FERMILAB-PUB-15-078-PPD (IEEE TNS 2015). 77 K HCI only.
 5. [C11] T.-B. Chan, J. Sartori, P. Gupta, R. Kumar, "On the Efficacy of NBTI Mitigation Techniques", DATE 2011. https://passat.crhc.illinois.edu/date11_cam.pdf . Reaction-diffusion NBTI calibrated to a 65 nm process.
 
+6. [K10] B. Kaczer et al., "Origin of NBTI Variability in Deeply Scaled pFETs", IRPS 2010, DOI 10.1109/IRPS.2010.5488856. Defect-centric aging spread; eta = 4.75 mV. Used for aging variability.
+7. [W07] W. Wang, V. Reddy, A. T. Krishnan, R. Vattikonda, S. Krishnan, Y. Cao, "An Integrated Modeling Paradigm of Circuit Reliability for 65nm CMOS Technology", CICC 2007, pp. 511-514. NBTI + CHC compact model constants (Table II); figures in arbitrary units.
+
 Need through the BITS library (paywalled IEEE):
 
-- B. Kaczer et al., "Origin of NBTI variability in deeply scaled pFETs", IRPS 2010, DOI 10.1109/IRPS.2010.5488856 (aging variability eta).
-- W. Wang, V. Reddy, A. T. Krishnan, R. Vattikonda, S. Krishnan, Y. Cao, "Compact modeling and simulation of circuit reliability for 65-nm CMOS technology", IEEE TDMR 7(4):509-517, 2007, DOI 10.1109/TDMR.2007.910130 (NBTI + HCI compact models).
+- W. Wang et al., "Compact modeling and simulation of circuit reliability for 65-nm CMOS technology", IEEE TDMR 7(4):509-517, 2007, DOI 10.1109/TDMR.2007.910130 (journal version of [W07]; check whether it gives absolute dVth values).
 - V. Reddy et al., "Impact of negative bias temperature instability on digital circuit reliability", IRPS 2002, pp. 248-254 (130 nm).
 - N. Parihar et al., IEEE TED 65(2):392-403, 2018, DOI 10.1109/TED.2017.2780083 (already in the starting list).
 - C. Hu et al., "Hot-electron-induced MOSFET degradation - model, monitor, and improvement", IEEE JSSC SC-20(1):295-305, 1985.

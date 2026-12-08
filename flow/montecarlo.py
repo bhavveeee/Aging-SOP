@@ -21,7 +21,7 @@ def run(cfg, devices, mean_sh, params, n_runs, seed, chunk=100):
             shifts = []
             for d in devices:
                 m = mean_sh[d.inst]
-                eta = variability.eta_for(vp, d.w, d.l)
+                eta = variability.eta_for(vp, d.w, d.l, vp["eot"][d.kind]) if vp.get("enabled") else 0.0
                 dv_b = float(variability.sample(rng, m["dvth_bti"], eta)) if vp.get("enabled") else m["dvth_bti"]
                 dv_h = float(variability.sample(rng, m["dvth_hci"], eta)) if vp.get("enabled") else m["dvth_hci"]
                 shifts.append((d, dv_b + dv_h, m["mu_factor"]))

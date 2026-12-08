@@ -35,5 +35,8 @@ hci:
 
 variability:
   enabled: true
-  eta_ref: 0.002     # V, mean shift per defect at area_ref
-  area_ref: 1.5e-13  # m^2 (1 um x 0.15 um)
+  mode: kaczer_scaled
+  eta_ref: 0.002
+  eot_ref: 4.2e-9
+  area_ref: 1.5e-13
+  eot: {p: 4.23e-9, n: 4.148e-9}
