@@ -49,7 +49,7 @@ def extract(cfg, devices, params):
         vgs, vds, ids = (cols[..., 3 * i + k] for k in range(3))
         b = bp[d.kind]
         h = hp[d.kind]
-        rb = bti.stress_rate(t, vgs if t is not None else float(vgs), b["gamma"], b["n"], b.get("vref", 1.0)) if b.get("A") else 0.0
+        rb = bti.stress_rate(b, t, vgs if t is not None else float(vgs)) if b.get("A") else 0.0
         rh = hci.age_rate(t, ids, vds, d.w, h["B"]) if h.get("A") else 0.0
         result[d.inst] = {
             "kind": d.kind, "model": d.model, "w_m": d.w, "l_m": d.l,

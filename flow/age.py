@@ -10,7 +10,7 @@ def mean_shifts(stress, params, years):
     for inst, s in stress.items():
         b = params["bti"][s["kind"]]
         h = params["hci"][s["kind"]]
-        dv_b = bti.dvth(b, s["bti_rate"], years, params["stress_temp_c"]) if b.get("A") else 0.0
+        dv_b = bti.dvth(b, s["bti_rate"], years, params["stress_temp_c"], s["l_m"]) if b.get("A") else 0.0
         dv_h = hci.dvth(h, s["hci_rate"], years) if h.get("A") else 0.0
         out[inst] = {"dvth_bti": dv_b, "dvth_hci": dv_h, "dvth": dv_b + dv_h,
                      "mu_factor": hci.mobility_factor(h, dv_h)}

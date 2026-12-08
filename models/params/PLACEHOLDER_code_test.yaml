@@ -10,15 +10,17 @@ bti:
     enabled: true
     n: 0.2
     Ea: 0.1
+    vlaw: power
     gamma: 3.0
-    vref: 1.0
+    vref: 1.8
     anchor: {dvth: 0.030, seconds: 3.156e8, vgs: 1.8, temp_c: 85}
   n:            # PBTI (weak in SiON oxides)
     enabled: true
     n: 0.2
     Ea: 0.1
+    vlaw: power
     gamma: 3.0
-    vref: 1.0
+    vref: 1.8
     anchor: {dvth: 0.005, seconds: 3.156e8, vgs: 1.8, temp_c: 85}
 
 hci:

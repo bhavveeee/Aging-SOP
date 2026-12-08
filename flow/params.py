@@ -10,15 +10,6 @@ import yaml
 from models import bti, hci
 
 
-def _bti_prefactor(b):
-    a = b["anchor"]
-    t = a["seconds"]
-    T = a["temp_c"] + 273.15
-    vref = b.get("vref", 1.0)
-    rate = (a["vgs"] / vref) ** (b["gamma"] / b["n"])
-    return a["dvth"] / (np.exp(-b["Ea"] / (bti.K_B * T)) * vref ** b["gamma"] * (rate * t) ** b["n"])
-
-
 def _hci_prefactor(h):
     a = h["anchor"]
     rate = a["id_per_w"] * np.exp(-h["B"] / a["vds"])
@@ -44,7 +35,7 @@ def load(path):
         p = _numbers(yaml.safe_load(f))
     for kind, b in p["bti"].items():
         if b.get("enabled", True) and "anchor" in b:
-            b["A"] = float(_bti_prefactor(b))
+            b["A"] = float(bti.prefactor_from_anchor(b))
         elif not b.get("enabled", True):
             b["A"] = 0.0
     for kind, h in p["hci"].items():

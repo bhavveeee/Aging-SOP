@@ -1,0 +1,42 @@
+# NBTI constants from ONE measured 130 nm pMOS, all from the same paper:
+#   Yang, Liu, Yang, Gao, Liu, "Investigation of Negative Bias Temperature
+#   Instability Effect in Nano PDSOI PMOSFET", Micromachines 13(5):808, 2022.
+#   https://www.mdpi.com/2072-666X/13/5/808
+# Device: 130 nm PDSOI core pMOS, 1.2 V, tox 2 nm, W/L 0.5/0.13 um (Table 1).
+# Case "fieldscaled": Same oxide field: V_eff = V * 2.0 nm / 4.23 nm. Extrapolates exp(-C/V) below the measured 1.8-2.2 V range: LOWER bound.
+# SKY130 pfet_01v8 toxe = 4.23 nm (sky130_fd_pr__pfet_01v8__tt.pm3.spice).
+# Not modelled in this set (no cited data found yet): PBTI, HCI, aging variability.
+stress_temp_c: 85      # mission-profile choice (see circuits/*/aging.yaml); not from the paper
+
+bti:
+  p:
+    enabled: true
+    vlaw: exp_inv
+    C: 3.42          # V, Sec. 3.2.2 / Fig. 9b: "C = 3.42"
+    n: 0.28          # Sec. 3.2.1 / Fig. 8: "n = 0.28"
+    Ea: 0.24         # eV, Sec. 3.2.3 / Fig. 10b: "Ea is extracted to be 0.24 eV"
+    p: 0.24          # Sec. 3.2.4 / Fig. 11b: "p = 0.24"
+    l_ref: 1.3e-7    # m
+    vref: 1.8
+    field_scaling: true
+    tox_ref: 2.0e-9  # Table 1
+    tox_dev: 4.23e-9 # SKY130 pfet_01v8 toxe
+    anchor:          # Sec. 3.1: Vth -0.32166 V -> -0.33182 V, "about 10.16 mV", 3000 s total stress
+      dvth: 0.01016
+      seconds: 3000
+      vgs: 2.0
+      temp_c: 125
+      l_m: 1.3e-7
+  n:
+    enabled: false   # PBTI: no cited data yet
+
+hci:
+  n:
+    enabled: false   # no cited 130 nm room-temperature anchor yet
+  p:
+    enabled: false
+
+variability:
+  enabled: false     # Kaczer eta not found yet; Monte Carlo = PDK mismatch + mean aging
+  eta_ref: 0.0
+  area_ref: 1.0
