@@ -1,0 +1,15 @@
+# Licensed or PDK material must never be committed
+pdks/
+*.pdk
+cds.lib
+.cadence/
+*.oa
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+# Simulation scratch
+*.raw
+*.log
+spice.out
