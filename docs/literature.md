@@ -25,9 +25,9 @@ Read in full (8 Dec 2026):
 6. [K10] B. Kaczer et al., "Origin of NBTI Variability in Deeply Scaled pFETs", IRPS 2010, DOI 10.1109/IRPS.2010.5488856. Defect-centric aging spread; eta = 4.75 mV. Used for aging variability.
 7. [W07] W. Wang, V. Reddy, A. T. Krishnan, R. Vattikonda, S. Krishnan, Y. Cao, "An Integrated Modeling Paradigm of Circuit Reliability for 65nm CMOS Technology", CICC 2007, pp. 511-514. NBTI + CHC compact model constants (Table II); figures in arbitrary units.
 
-Need through the BITS library (paywalled IEEE):
+8. [W07J] W. Wang et al., "Compact Modeling and Simulation of Circuit Reliability for 65-nm CMOS Technology", IEEE TDMR 7(4):509-517, 2007, DOI 10.1109/TDMR.2007.910130. Journal version of [W07]; same constants; CHC still only in arbitrary units.
 
-- W. Wang et al., "Compact modeling and simulation of circuit reliability for 65-nm CMOS technology", IEEE TDMR 7(4):509-517, 2007, DOI 10.1109/TDMR.2007.910130 (journal version of [W07]; check whether it gives absolute dVth values).
+Still wanted: absolute HCI (dVth or Idsat vs time) data for a 130-180 nm, 1.8 V nMOS with stated Vgs, Vds and temperature.
 - V. Reddy et al., "Impact of negative bias temperature instability on digital circuit reliability", IRPS 2002, pp. 248-254 (130 nm).
 - N. Parihar et al., IEEE TED 65(2):392-403, 2018, DOI 10.1109/TED.2017.2780083 (already in the starting list).
 - C. Hu et al., "Hot-electron-induced MOSFET degradation - model, monitor, and improvement", IEEE JSSC SC-20(1):295-305, 1985.
