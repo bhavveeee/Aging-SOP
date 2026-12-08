@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08T21:21:32",
+  "date": "2026-12-08T21:56:11",
   "circuit": "inverter",
   "circuit_config": {
     "pdk": "sky130",
@@ -74,9 +74,15 @@
       }
     },
     "variability": {
-      "enabled": false,
-      "eta_ref": 0.0,
-      "area_ref": 1.0
+      "enabled": true,
+      "mode": "kaczer_scaled",
+      "eta_ref": 0.00475,
+      "eot_ref": 8e-10,
+      "area_ref": 6.3e-15,
+      "eot": {
+        "p": 4.23e-09,
+        "n": 4.148e-09
+      }
     }
   },
   "years": [
@@ -94,7 +100,7 @@
     "** Compiled with KLU Direct Linear Solver"
   ],
   "git_commit": [
-    "eb83cc7882fdbec5a2c58973307209fbfa4bc407"
+    "37cf97ee15fccdeb7edc1e369730886284f9a0ff"
   ],
-  "runtime_s": 320.6
+  "runtime_s": 324.4
 }
