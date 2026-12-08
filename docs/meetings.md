@@ -2,7 +2,19 @@
 
 Log each meeting here the same day. Newest at the top.
 
-## 8 Dec 2026
+## 8 Dec 2026 (WhatsApp, later the same day)
+
+- Prof. Kumar: "I have a circuit simulated already. Just try to show me how you can do aging on my circuit. Then you may come up with another circuit which you want to work with and do the aging analysis."
+- Agreed: start with a simple inverter in Cadence, run 10-year aging, then aging + Monte Carlo (1000 runs, as for mismatch) to show the shift in Vth, delay and switching point. He replied "Great".
+- He approved registering the SOP with this topic. Application submitted the same evening.
+- Target he set: "a short 5 page paper that could be published."
+
+New action items:
+
+- [ ] Get Prof. Kumar's already-simulated circuit (netlist or schematic, process, testbench, specs) and run the aging flow on it first.
+- [ ] Plan the paper as a 5-page conference paper.
+
+## 8 Dec 2026 (proposal discussion)
 
 Discussion of the proposal.
 
