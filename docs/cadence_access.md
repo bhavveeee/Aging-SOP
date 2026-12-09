@@ -38,6 +38,19 @@ On the MacBook:
    then the same steps as "Start Virtuoso" above (csh, source the cshrc, virtuoso &). Use -Y on macOS; -X often fails there.
 6. If the Virtuoso windows are very slow over X11, ask the lab whether VNC or a remote desktop is available on the server.
 
+### What actually works from Bangalore (tested 10 Dec 2026)
+
+- From Indian home broadband, mobile hotspot and Cloudflare WARP, 103.144.92.2 does not answer at all (timeout on 443 and 10443; traceroute dies after Tata/VSNL Delhi). From abroad the port is open (portchecker.co).
+- So: first connect Proton VPN (free), Netherlands server, protocol **WireGuard (TCP)**. IKEv2 and Stealth time out.
+- The FortiClient app cannot run alongside Proton (macOS allows one app VPN at a time, so the tunnel resets). Use the open-source client instead:
+  ```
+  brew install openfortivpn
+  sudo openfortivpn sslpilani.bits-pilani.ac.in:10443 -u <Wi-Fi ID> --trusted-cert 761aa851e258df25e1320806f5c1a3680ac3ca38de40c547c0253b764a50436d
+  ```
+  (cert: CN=*.bits-pilani.ac.in, Sectigo ECC DV CA). Leave that window open; "Tunnel is up and running" gives 10.10.50.x.
+- Inside the tunnel the campus DNS 172.24.2.76 answers (about 700 ms round trip). The Olab server 172.20.4.51 port 22 timed out on 10 Dec: either the VPN account is not allowed into the lab subnet or the address has changed. Asked IT.
+- With 700 ms latency, X11 forwarding of Virtuoso will be slow; prefer VNC if the lab offers it.
+
 ## Session 1 checklist: what can this install do for aging?
 
 Run these in the same terminal after `source ...cshrc`, and copy the whole output into `cadence/env_check.txt`:
