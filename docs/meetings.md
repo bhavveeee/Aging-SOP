@@ -2,6 +2,15 @@
 
 Log each meeting here the same day. Newest at the top.
 
+## 9 Dec 2026 (WhatsApp)
+
+Sent update 1 (inverter aging demo PDF).
+
+- Prof. Kumar asked whether the inverter was done in Cadence. Replied: no, ngspice with open SKY130 models and Python for the aging step; the Cadence inverter on Olab is next, for comparison.
+- Prof. Kumar: "Basically in memristors we have endurance and retentivity. So basically these are done with tcad tools and on devices. In circuits aging is the best way. Other analysis involves HCI, BTI etc."
+- Takeaway: device-level reliability (memristor endurance and retention) is done with TCAD and measurements on devices; at circuit level, aging analysis is the right approach, and it should cover HCI as well as BTI. HCI is still missing from the flow, so it moves up in priority.
+- To check: whether his already-simulated circuit involves memristors.
+
 ## 8 Dec 2026 (WhatsApp, later the same day)
 
 - Prof. Kumar: "I have a circuit simulated already. Just try to show me how you can do aging on my circuit. Then you may come up with another circuit which you want to work with and do the aging analysis."
