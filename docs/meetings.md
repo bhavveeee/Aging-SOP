@@ -42,3 +42,10 @@ Open questions to ask next time:
 - [ ] Remote or lab-only access to Cadence?
 - [ ] Preferred paper venue.
 - [ ] How often he wants updates, and in what format.
+
+## 9 Dec 2026 (WhatsApp, later)
+
+- Professor uses gpdk180 on a VMware Cadence install, not SKY130.
+- His ask: how to do aging on an inverter schematic in Cadence, from the ADE L window, "just like we have Monte Carlo we can have reliability analysis as well". "If this can be figured out then it's great."
+- His own circuit is shared only on campus (January).
+- Call planned for 10 Dec. Findings and steps: docs/cadence_access.md, section "Where reliability (aging) analysis is in Cadence".

@@ -37,3 +37,23 @@ What the answers decide:
 - If not: use Cadence only for schematic and fresh simulation, and do aging with this repo's Python flow (HANDOFF 6.2).
 
 Also in session 1: build the inverter testbench (see circuits/inverter) and export its netlist to `cadence/inverter/`.
+
+## Where reliability (aging) analysis is in Cadence (found 9 Dec 2026)
+
+Professor's question: "where do we get this spectre reliability on Cadence", in ADE L, with gpdk180 on VMware.
+
+- Spectre has a built-in aging flow called reliability analysis. It runs in three parts: fresh simulation, stress simulation (to work out how hard each transistor is stressed), then aged simulation after a chosen time such as 10 years. It can run in Spectre native mode or RelXpert mode. Forum answer from a Cadence engineer: native mode uses normal Spectre (MMSIM) tokens, no separate RelXpert licence.
+- In ADE L (IC6.1.5 to 6.1.7) the reliability setup sits under the Setup menu of ADE L, with results under Results > Reliability Data. Exact menu names vary by version: check on the lab machine.
+- From IC6.1.8 onwards the main place is ADE Explorer / ADE Assembler (Maestro): in the Data View pane, right click "Reliability Analyses" and create a setup, then name the fresh, stress and aged testbenches and the aging time. Outputs come from "Reliability expression" rows (type relxexpr). An ADE L state can be loaded into it with "Load Reliability Settings".
+- The catch: aging only shows if the model files carry aging parameters (AgeMOS or the foundry's own reliability model). Cadence experts on the forum say gpdk045 has no reliability parameters, and with standard models "you'll see no impact of aging or stress". gpdk180 is very likely the same (to check: grep the gpdk180 model files for `agemos` or `relxpert`). Typical symptom: warning SPECTRE-16775 "Can not generate the aged model because the aged device is missing or all device age values are less than the minage value".
+- Way round it: we write our own AgeMOS (or URI) parameter set, fitted to the published NBTI data we already use (Yang 2022), and add it to the model include. The RelXpert install has an example `relxpert_model.scs` that shows the syntax. Cadence's "Reliability Analysis" Rapid Adoption Kit (support.cadence.com, needs login) has a worked example.
+- Fallback that works in plain ADE L today: a DC source in series with the pMOS gate as design variable dVp (equal to the aged ΔVth from our Python model), swept with Tools > Parametric Analysis. Monte Carlo on top needs ADE XL / Assembler.
+
+Sources: Cadence community forum threads 41088, 45108, 29860, 54246, 33419; Cadence blogs "Spectre Tech Tips: Device Aging", "Virtuoso Video Diary: What's New in Reliability Setup"; white paper "Analog Reliability Analysis for Mission-Critical Applications".
+
+Lab checks to run (on the VMware image):
+```
+which spectre relxpert; spectre -W
+grep -ril "agemos\|relxpert\|reliability" $(dirname $(find / -name "*.scs" -path "*gpdk180*" 2>/dev/null | head -1)) | head
+find / -name "relxpert_model.scs" 2>/dev/null
+```
