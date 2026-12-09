@@ -18,6 +18,26 @@ virtuoso &
 
 Other tools on the same setup: lec, innovus, genus, tempus, voltus, xrun, modus.
 
+## Remote access from off campus (VPN, mail of 9 Dec 2026)
+
+Source: "VPN Connection Procedure", Ankit Madan, 9 Dec 2026, with two PDF manuals (Windows/Mac/Android/iOS and Ubuntu). Access is valid until 09-05-2027. Login is the BITS Wi-Fi username and password (never write it here).
+
+On the MacBook:
+1. Install FortiClient VPN (free version): fortinet.com/support/product-downloads, "FortiClient VPN" for macOS. Or log in at https://sslpilani.bits-pilani.ac.in:10443 and use Download FortiClient > Mac.
+2. Open FortiClient, Configure VPN, choose SSL-VPN:
+   - Connection Name: BITS
+   - Remote Gateway: 103.144.92.2
+   - Customize port: ticked, 10443
+   - Authentication: Prompt on login (safer than Save login)
+3. Connect with the Wi-Fi username and password. On the certificate warning (CN=*.bits-pilani.ac.in) click Yes/OK. macOS will also ask to allow the VPN system extension (System Settings > Privacy & Security): allow it.
+4. Install XQuartz (xquartz.org) so Virtuoso windows can show on the Mac. Log out and in once after installing.
+5. In the Mac Terminal, with the VPN on:
+   ```
+   ssh -Y <ID number>@172.20.4.51
+   ```
+   then the same steps as "Start Virtuoso" above (csh, source the cshrc, virtuoso &). Use -Y on macOS; -X often fails there.
+6. If the Virtuoso windows are very slow over X11, ask the lab whether VNC or a remote desktop is available on the server.
+
 ## Session 1 checklist: what can this install do for aging?
 
 Run these in the same terminal after `source ...cshrc`, and copy the whole output into `cadence/env_check.txt`:
