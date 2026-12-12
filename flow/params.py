@@ -10,12 +10,6 @@ import yaml
 from models import bti, hci
 
 
-def _hci_prefactor(h):
-    a = h["anchor"]
-    rate = a["id_per_w"] * np.exp(-h["B"] / a["vds"])
-    return a["dvth"] / (rate * a["seconds"]) ** h["n"]
-
-
 def _numbers(x):
     """PyYAML reads 3e8 (no sign in the exponent) as a string; fix that."""
     if isinstance(x, dict):
@@ -40,7 +34,7 @@ def load(path):
             b["A"] = 0.0
     for kind, h in p["hci"].items():
         if h.get("enabled", True) and "anchor" in h:
-            h["A"] = float(_hci_prefactor(h))
+            h["A"] = float(hci.prefactor_from_anchor(h))
         elif not h.get("enabled", True):
             h["A"] = 0.0
     return p
