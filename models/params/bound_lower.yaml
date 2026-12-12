@@ -1,0 +1,65 @@
+# Combined bound set (lower): BTI from Yang 2022 + HCI from Fermilab/JPL/Wang (see models/README.md).
+# NBTI constants from ONE measured 130 nm pMOS, all from the same paper:
+#   Yang, Liu, Yang, Gao, Liu, "Investigation of Negative Bias Temperature
+#   Instability Effect in Nano PDSOI PMOSFET", Micromachines 13(5):808, 2022.
+#   https://www.mdpi.com/2072-666X/13/5/808
+# Device: 130 nm PDSOI core pMOS, 1.2 V, tox 2 nm, W/L 0.5/0.13 um (Table 1).
+# Case "fieldscaled": Same oxide field: V_eff = V * 2.0 nm / 4.23 nm. Extrapolates exp(-C/V) below the measured 1.8-2.2 V range: LOWER bound.
+# SKY130 pfet_01v8 toxe = 4.23 nm (sky130_fd_pr__pfet_01v8__tt.pm3.spice).
+# Aging spread: Kaczer et al., IRPS 2010. Not modelled: PBTI, pMOS HCI.
+stress_temp_c: 85      # mission-profile choice (see circuits/*/aging.yaml); not from the paper
+
+bti:
+  p:
+    enabled: true
+    vlaw: exp_inv
+    C: 3.42          # V, Sec. 3.2.2 / Fig. 9b: "C = 3.42"
+    n: 0.28          # Sec. 3.2.1 / Fig. 8: "n = 0.28"
+    Ea: 0.24         # eV, Sec. 3.2.3 / Fig. 10b: "Ea is extracted to be 0.24 eV"
+    p: 0.24          # Sec. 3.2.4 / Fig. 11b: "p = 0.24"
+    l_ref: 1.3e-7    # m
+    vref: 1.8
+    field_scaling: true
+    tox_ref: 2.0e-9  # Table 1
+    tox_dev: 4.23e-9 # SKY130 pfet_01v8 toxe
+    anchor:          # Sec. 3.1: Vth -0.32166 V -> -0.33182 V, "about 10.16 mV", 3000 s total stress
+      dvth: 0.01016
+      seconds: 3000
+      vgs: 2.0
+      temp_c: 125
+      l_m: 1.3e-7
+  n:
+    enabled: false   # PBTI: no cited data yet
+
+hci:
+  n:                 # channel hot carrier, nMOS. LOWER bound
+    enabled: true
+    B: 16.0          # V, Takeda voltage constant gamma_HCI: JPL Publ. 08-5, Eq. 5.7 + Table 5.1 (0.13 um): "HCI 16"
+    Ea: -0.2         # eV, JPL 08-5 Table 5.1 (0.13 um); text: "varies between -0.1 eV to -0.2 eV"
+    n: 0.45          # Wang et al., CICC 2007, Sec. II.B: "In CHC, the time exponential constant n' is 0.45"
+    anchor:          # [H15] Hoff et al., FERMILAB-PUB-15-078-PPD, Sec. IV.C: 130 nm 1.5 V nMOS (2 um/0.13 um), VGS=VDS
+                     # (worst case), lifetime criteria 10% Id / 10% gm / "50 mV threshold voltage shift":
+                     # "To meet the 20 year lifetime requirement ... drain voltages should be reduced to 1.49 V" (77 K).
+                     # [H11] abstract: lifetimes at 300 K and 77 K differ "not great". So 50 mV at 20 y, 1.49 V,
+                     # room temperature is taken as an upper bound on dVth at that bias.
+      dvth: 0.050
+      years: 20
+      vds: 1.788       # same fraction of nominal supply: 1.49/1.5 x 1.8 V (SKY130 assumed qualified to the same margin)
+      temp_c: 27
+      id_per_w: 494.0  # A/m, SKY130 nfet_01v8 W/L 1/0.15 at VGS=VDS=1.788 V, tt, 27 C (ngspice; models/calibrate_hci.py)
+    mobility:        # Wang et al. 2007 Table I: mu = mu0/(1+alpha*Nit)^m, Table II: alpha = 5, m = 1.6
+      alpha: 5.0
+      m: 1.6
+      tox: 4.148e-9  # SKY130 nfet_01v8 toxe
+  p:
+    enabled: false   # hot-hole HCI in pMOS is much weaker; no cited data, left off
+
+variability:          # Kaczer et al., IRPS 2010 (defect-centric model)
+  enabled: true
+  mode: kaczer_scaled  # or charge_sheet (lower bound on spread)
+  eta_ref: 4.75e-3     # V, Sec. III.B / Fig. 4b: "eta = 4.75+/-0.3 mV"
+  eot_ref: 0.8e-9      # m, Sec. II: "HfO2 dielectrics with EOT = 0.8 nm"
+  area_ref: 6.3e-15    # m^2, Sec. II: nominal L = 70 nm x W = 90 nm
+  eot:                 # SKY130 toxe (tt .pm3.spice models)
+    p: 4.23e-9
+    n: 4.148e-9

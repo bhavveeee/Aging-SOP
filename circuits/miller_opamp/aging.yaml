@@ -1,0 +1,23 @@
+# Aging analysis set-up for the SKY130 two-stage Miller op-amp.
+pdk: sky130
+netlist: opamp.sp
+
+# Mission profile (design choice): powered continuously as a unity-gain
+# buffer at VCM = 0.5 V, 85 C, for its whole life. DC stress = operating point.
+stress:
+  analysis: op
+  temp_c: 85
+
+measure_temp_c: 27
+
+analyses:
+  - cmd: "op"
+    measures:
+      vos: "let vos = v(out) - v(inp)"
+      idd: "let idd = -i(vdd)"
+  - cmd: "ac dec 20 1 1g"
+    measures:
+      a0: "meas ac a0 find vdb(out) at=10"
+      ugb: "meas ac ugb when vdb(out)=0"
+      phu: "meas ac phu find vp(out) when vdb(out)=0"
+      pm: "let pm = 180 + phu*180/pi"

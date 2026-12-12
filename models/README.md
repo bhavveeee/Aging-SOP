@@ -38,21 +38,33 @@ Devices: pFETs, nominal L = 70 nm, W = 90 nm, HfO2 with EOT = 0.8 nm, T = 125 C 
 
 Scaling to SKY130 (assumption): eta = eta_ref x (EOT/0.8 nm) x (6.3e-15 m^2 / (W L)), the linear EOT factor following the charge-sheet picture (dVth per charge = q/(Cox A)). For the inverter pMOS (2 x 0.15 um, 4.23 nm): eta = 0.53 mV. The plain charge-sheet value q EOT/(eps_ox W L) = 0.065 mV is a lower bound (mode `charge_sheet`). [K10] measured eta well above the charge-sheet value in its devices ("dVth of less than 2 mV would be expected based on a simple charge sheet approximation", Sec. III.A).
 
-## HCI: what is known so far
+## HCI (CHC, nMOS)
 
-Model form and constants (no absolute magnitude): [W07] W. Wang, V. Reddy, A. T. Krishnan, R. Vattikonda, S. Krishnan, Y. Cao, "An Integrated Modeling Paradigm of Circuit Reliability for 65nm CMOS Technology", IEEE CICC 2007, pp. 511-514 (read in full, copy supplied by Bhavya). Table I: dVth_CHC = (q/Cox) K2 sqrt(Qi) exp(Eox/E02) exp(-phi_it/(q lambda Em)) t^n'; Table II: K2 = 1.7e8 nm C^-0.5, E02 = 0.8 V/nm, phi_it = 3.7 eV, lambda = 7.8 nm, l = 17 nm, Em = (Vds - Vdsat)/l, Esat = 0.011 V/nm; Sec. II.B: "In CHC, the time exponential constant n' is 0.45". Mobility: mu = mu_eff/(1 + alpha Nit)^m, alpha = 5, m = 1.6, Nit = dVth Cox/q. All of [W07]'s figures are in arbitrary units, and the units of K2 and alpha are not fully specified, so [W07] gives the voltage and time dependence but not an absolute HCI shift.
+Model (`hci.py`): Takeda/Hu age form, `dVth = A * (<(Id/W) exp(-B/Vds)> * t * F_T)^n`, `F_T = exp(-Ea/k (1/T - 1/T_anchor))`; mobility from [W07]. Parameter sets: `bound_lower.yaml`, `bound_upper.yaml` (also carry the BTI bounds).
 
-Journal version checked (8 Dec 2026): [W07J] W. Wang, V. Reddy, A. T. Krishnan, R. Vattikonda, S. Krishnan, Y. Cao, "Compact Modeling and Simulation of Circuit Reliability for 65-nm CMOS Technology", IEEE TDMR 7(4):509-517, 2007, DOI 10.1109/TDMR.2007.910130 (copy supplied by Bhavya). Same Tables I-II as [W07]. Its only absolute data are NBTI shifts as a percentage of an unstated Vth (Table III: 3.5-18.4 % after 1e5 s); all CHC figures stay in arbitrary units.
+| Constant | Value | Source and location | Quote / note |
+| --- | --- | --- | --- |
+| B (= gamma_HCI) | 16 V | [JPL] Eq. 5.7 (p. 182, `lambda_HCI ~ exp(-gamma_HCI/V_D) exp(-Ea/kT)`, "Based on the empirical HCI voltage lifetime model proposed by Takeda") and Table 5.1, 0.13 um example | Table 5.1: "HCI 16 -0.2" |
+| Ea | -0.2 eV | [JPL] Table 5.1; text p. 182 | "varies between -0.1 eV to -0.2 eV ... HCI becomes worse at low temperature" |
+| n | 0.45 | [W07] Sec. II.B | "In CHC, the time exponential constant n' is 0.45" |
+| Anchor | 50 mV after 20 years at VGS = VDS = 1.49 V | [H15] Sec. IV.C (130 nm, 1.5 V nMOS 2/0.13 um, VGS=VDS worst case; criteria 10 % Id, 10 % gm, 50 mV Vth) | "To meet the 20 year lifetime requirement ... drain voltages should be reduced to 1.49 V" |
+| Room temperature use of the 77 K anchor | - | [H11] Abstract | "the difference in lifetime for room temperature operation and cryogenic operation for this process are not great" |
+| Mobility | mu = mu0/(1+alpha Nit)^m, alpha = 5, m = 1.6, Nit = dVth Cox/q (nm^-2) | [W07] Tables I-II | gives about 2 % mobility loss at 50 mV in SKY130 nfet_01v8 (toxe 4.148 nm) |
 
-Reading Table II with Nit in nm^-2 gives physically sensible numbers at the paper's own conditions (65 nm, Vgs = Vds = 1.6 V, 30 C, 1e5 s, assuming tox about 1.2 nm and Vth about 0.35 V): Nit about 2.4e11 cm^-2, dVth about 13 mV, mobility loss about 2 %. But the same constants extrapolated to 20 years at the [H11] 130 nm stress point give dVth of order volts, while [H11] measured only a 10 % gm loss there. So [W07]'s magnitude does not transfer to 130 nm and must be recalibrated. That recalibration against [H11] does not work for SKY130 either: at the [H11] stress point (Vds = 1.59 V, Vgs = 0.795 V) a SKY130 nfet_01v8 (W/L 0.64/0.15) has Vth = 0.776 V and Vdsat = 0.079 V (ngspice, tt, 27 C), i.e. it is barely on, unlike the [H11] device. HCI therefore stays off until absolute HCI data for a 130-180 nm, 1.8 V nMOS are found.
+Why the anchor is an upper bound on dVth at that bias: the 1.49 V limit comes from whichever of the three criteria fails first, so dVth at 20 years is at most 50 mV.
 
-Absolute magnitude candidate: [H11] Hoff et al., FERMILAB-CONF-11-642-PPD: 130 nm, 1.5 V, tox 2.3 nm nMOS (0.64/0.13 um); stress at "VGS = VDS/2" (Sec. IV); end of life "a 10% reduction in transconductance" (Sec. III); 20 years reached at VDS <= 1.59 V at room temperature. The gm loss mixes Vth and mobility damage and the per-voltage data are only in figures, so it is not yet turned into a dVth anchor.
+Transfer to SKY130 nfet_01v8 (W/L 1/0.15, tt, 27 C), two cases (`python -m models.calibrate_hci` reproduces Id/W):
+- `bound_upper.yaml`: same absolute bias, VGS = VDS = 1.49 V, Id/W = 321.7 A/m. Ignores SKY130's longer L and thicker oxide (weaker lateral field): upper bound.
+- `bound_lower.yaml`: same fraction of the nominal supply, 1.49/1.5 x 1.8 = 1.788 V, Id/W = 494.0 A/m. Assumes SKY130 is qualified to the same HCI margin at its own supply: lower bound.
+
+Known limits: the anchor is for L = 0.13 um; longer analog devices see less HCI than the Id/W term alone predicts, so results for L >= 0.5 um are conservative. pMOS (hot-hole) HCI is off. The same defect-centric spread [K10] is applied to the HCI shift in Monte Carlo (an assumption: interface traps are also discrete).
+
+Earlier candidates that did not work: [W07]/[W07J] absolute constants (arbitrary units; extrapolate to volts at 130 nm), and recalibrating against [H11] at VGS = VDS/2 (SKY130 nfet barely on at 0.795 V).
 
 ## Not yet sourced (switched off in the cited parameter sets)
 
 | Item | Status | Where to look next |
 | --- | --- | --- |
 | PBTI (nMOS) | no data | Parihar et al. TED 2018; Wang/Cao TDMR 2007 (IEEE, needs BITS library) |
-| HCI absolute magnitude (see section above) | partial: Hoff et al., FERMILAB-CONF-11-642 (2011) give 20-year life (10 % gm loss) for Vds <= 1.59 V at room temperature, 130 nm 1.5 V, tox 2.3 nm, W/L 0.64/0.13 um, but no Vgs stress condition or time-resolved dVth was extracted yet | re-read Hoff 2011 stress conditions; Hu et al. JSSC 1985; Wang TDMR 2007 |
-| HCI Vds acceleration B | JPL Table 5.1 gives "HCI 16" for a 0.13 um example (equation form not legible in the PDF) | confirm equation form in JPL 08-5 Eq. 5.7 |
+| pMOS HCI | off | hot-hole data for 130-180 nm |
 | AC/DC NBTI ratio (recovery) | no number; flow uses effective stress time (no recovery), an overestimate | Mahapatra group papers; Grasser/TU Wien |
