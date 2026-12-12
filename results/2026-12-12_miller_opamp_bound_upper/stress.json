@@ -1,0 +1,98 @@
+{
+  "xm8": {
+    "kind": "p",
+    "model": "sky130_fd_pr__pfet_01v8",
+    "w_m": 4e-06,
+    "l_m": 1e-06,
+    "bti_rate": 0.08005915131294601,
+    "hci_rate": 0.0,
+    "vgs_mean": 1.31185418,
+    "vds_mean": 1.31185418,
+    "id_mean": 1.99999985e-05,
+    "bti_duty": 1.0
+  },
+  "xm5": {
+    "kind": "p",
+    "model": "sky130_fd_pr__pfet_01v8",
+    "w_m": 8e-06,
+    "l_m": 1e-06,
+    "bti_rate": 0.08005915131294601,
+    "hci_rate": 0.0,
+    "vgs_mean": 1.31185418,
+    "vds_mean": 0.230853864,
+    "id_mean": 2.97339917e-05,
+    "bti_duty": 1.0
+  },
+  "xm1": {
+    "kind": "p",
+    "model": "sky130_fd_pr__pfet_01v8",
+    "w_m": 1e-05,
+    "l_m": 5e-07,
+    "bti_rate": 0.009639867821161982,
+    "hci_rate": 0.0,
+    "vgs_mean": 1.06884439,
+    "vds_mean": 0.748920155,
+    "id_mean": 1.48566498e-05,
+    "bti_duty": 1.0
+  },
+  "xm2": {
+    "kind": "p",
+    "model": "sky130_fd_pr__pfet_01v8",
+    "w_m": 1e-05,
+    "l_m": 5e-07,
+    "bti_rate": 0.009671009026710522,
+    "hci_rate": 0.0,
+    "vgs_mean": 1.06914614,
+    "vds_mean": 0.7311928,
+    "id_mean": 1.48773426e-05,
+    "bti_duty": 1.0
+  },
+  "xm3": {
+    "kind": "n",
+    "model": "sky130_fd_pr__nfet_01v8",
+    "w_m": 2e-06,
+    "l_m": 1e-06,
+    "bti_rate": 0.0,
+    "hci_rate": 2.5071881329142683e-08,
+    "vgs_mean": 0.820225982,
+    "vds_mean": 0.820225982,
+    "id_mean": 1.485665e-05,
+    "bti_duty": 1.0
+  },
+  "xm4": {
+    "kind": "n",
+    "model": "sky130_fd_pr__nfet_01v8",
+    "w_m": 2e-06,
+    "l_m": 1e-06,
+    "bti_rate": 0.0,
+    "hci_rate": 3.7932796173290666e-08,
+    "vgs_mean": 0.820225982,
+    "vds_mean": 0.837953336,
+    "id_mean": 1.48773427e-05,
+    "bti_duty": 1.0
+  },
+  "xm6": {
+    "kind": "n",
+    "model": "sky130_fd_pr__nfet_01v8",
+    "w_m": 8e-06,
+    "l_m": 1e-06,
+    "bti_rate": 0.0,
+    "hci_rate": 1.1777190831374639e-13,
+    "vgs_mean": 0.837953336,
+    "vds_mean": 0.50030175,
+    "id_mean": 7.29748286e-05,
+    "bti_duty": 1.0
+  },
+  "xm7": {
+    "kind": "p",
+    "model": "sky130_fd_pr__pfet_01v8",
+    "w_m": 1.6e-05,
+    "l_m": 1e-06,
+    "bti_rate": 0.08005915131294601,
+    "hci_rate": 0.0,
+    "vgs_mean": 1.31185418,
+    "vds_mean": 1.29969825,
+    "id_mean": 7.29748278e-05,
+    "bti_duty": 1.0
+  }
+}

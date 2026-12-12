@@ -1,0 +1,46 @@
+\section{Introduction}
+Analog circuits are sized with models of new transistors. In use, bias temperature instability (BTI) and hot-carrier injection (HCI) raise the threshold voltage $|V_{th}|$ and lower carrier mobility, so gain, offset, delay and reference voltages drift over the years. Foundry flows estimate this with commercial reliability simulators, such as Spectre native aging and RelXpert with the AgeMOS model, or Synopsys MOSRA, which read aging parameters supplied with the process kit \cite{cadence_rel}. Open process kits such as SKY130 \cite{sky130} ship no aging models, and the free simulator ngspice \cite{ngspice} has no aging analysis. A student or a small team designing in an open kit therefore cannot check a 10-year lifetime target at all.
+
+Earlier academic work built deterministic aging simulators around commercial tools and sized analog circuits for aging \cite{afacan2015}, and detailed NBTI tools model stress and recovery at the device level \cite{parihar2018}. This paper takes a narrower, practical aim: an aging flow that runs on ngspice with an open kit, uses only constants taken from published measurements, and reports results as a pair of bounds instead of a single number that depends on unknown process data.
+
+The contributions are: (i) a two-step stress/age flow in ngspice and Python with per-device threshold and mobility shifts; (ii) BTI and HCI models whose every constant has a cited source, transferred to SKY130 in two ways that bracket the answer; (iii) a defect-centric spread of aging \cite{kaczer2010} applied on top of the kit's mismatch Monte Carlo, so that drift comes out as a distribution; and (iv) results for an inverter, a two-stage Miller op-amp and a bandgap reference after 10 years at \SI{85}{\celsius}.
+
+\section{Aging models}
+\subsection{NBTI}
+For pMOS devices,
+\begin{equation}
+\Delta V_{th} = A\,e^{-E_a/kT}\,e^{-C/V}\,(L_{ref}/L)^{p}\,t^{n},
+\end{equation}
+with $n=0.28$, $C=\SI{3.42}{V}$, $E_a=\SI{0.24}{eV}$ and $p=0.24$, all measured on one \SI{130}{nm} pMOS with a \SI{2}{nm} oxide \cite{yang2022}. $A$ is solved so that the model reproduces the measured \SI{10.16}{mV} shift after \SI{3000}{s} at $V_G=\SI{-2.0}{V}$ and \SI{125}{\celsius}. As a check, the model gives 19.6 years to reach \SI{100}{mV} at \SI{-1.2}{V}, against 18.7 years reported in \cite{yang2022}. SKY130's \texttt{pfet\_01v8} has a \SI{4.23}{nm} oxide, so the constants are applied in two ways: at the same gate voltage (upper bound) and at the same oxide field, $V_{eff}=V\cdot2.0/4.23$ (lower bound). Under switching, an equivalent stress time $t_{eq}=\int (f(V(t))/f(V_{ref}))^{1/n}dt$ is used. It ignores recovery, which overestimates AC aging. PBTI in nMOS is left out, as no cited data were found.
+
+\subsection{HCI}
+For nMOS devices the Takeda/Hu age form \cite{takeda1983,hu1985} is used,
+\begin{equation}
+\Delta V_{th} = A\left[\langle (I_D/W)\,e^{-B/V_{DS}}\rangle\, t\, F_T\right]^{n_h},
+\end{equation}
+with $B=\SI{16}{V}$ and $E_a=\SI{-0.2}{eV}$ in $F_T=e^{-E_a/k\,(1/T-1/T_0)}$, from the \SI{0.13}{\micro m} example in \cite{jpl2008}, and $n_h=0.45$ \cite{wang2007}. Mobility follows $\mu=\mu_0/(1+\alpha N_{it})^{m}$ with $N_{it}=\Delta V_{th}C_{ox}/q$, $\alpha=5$, $m=1.6$ \cite{wang2007}, which gives about 2\,\% mobility loss at \SI{50}{mV}. The magnitude comes from Fermilab lifetime data on a \SI{130}{nm}, \SI{1.5}{V} nMOS: at the worst-case bias $V_{GS}=V_{DS}$ a 20-year life, with end of life at 10\,\% $I_D$ loss, 10\,\% $g_m$ loss or a \SI{50}{mV} $V_{th}$ shift, needs $V_{DS}\le\SI{1.49}{V}$ \cite{hoff2015}, and room-temperature and \SI{77}{K} lifetimes differ little \cite{hoff2011}. So \SI{50}{mV} after 20 years at \SI{1.49}{V} is an upper bound on $\Delta V_{th}$ at that bias. It is transferred to SKY130's \texttt{nfet\_01v8} (W/L 1/0.15) at the same absolute bias (upper bound, $I_D/W=\SI{321.7}{A/m}$) or at the same fraction of the nominal supply, \SI{1.788}{V} (lower bound, $I_D/W=\SI{494.0}{A/m}$). pMOS HCI is left out.
+
+\subsection{Spread of aging}
+Following \cite{kaczer2010}, each device holds a Poisson number of charged defects, each shifting $V_{th}$ by an exponentially distributed amount with mean $\eta$, so $\sigma^2=2\eta\langle\Delta V_{th}\rangle$. $\eta=\SI{4.75}{mV}$ was measured on $\SI{70}{nm}\times\SI{90}{nm}$ devices with \SI{0.8}{nm} EOT; it is scaled by $1/(WL)$ \cite{kaczer2010} and linearly with EOT. The same spread is applied to the HCI shift.
+
+The two parameter sets, lower (field-scaled BTI, supply-scaled HCI) and upper (same-voltage BTI and HCI), are used for every result below.
+
+\section{Flow}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3mm, every node/.style={font=\scriptsize}, b/.style={draw, rounded corners, align=center, minimum height=7mm, text width=17mm}]
+\node[b] (s) {Stress sim\\(fresh, \SI{85}{\celsius})};
+\node[b, right=of s] (r) {$V_{GS}, V_{DS}, I_D$\\$\rightarrow$ BTI, HCI rates};
+\node[b, right=of r] (a) {$\Delta V_{th}$, $\mu$ after\\1, 5, 10 years};
+\node[b, below=of a] (n) {Re-simulate:\\\texttt{alter delvto, mulu0}};
+\node[b, left=of n] (m) {Monte Carlo: mismatch\\+ defect spread};
+\node[b, left=of m] (o) {Fresh vs aged\\metrics};
+\draw[-{Latex}] (s)--(r); \draw[-{Latex}] (r)--(a); \draw[-{Latex}] (a)--(n); \draw[-{Latex}] (n)--(m); \draw[-{Latex}] (m)--(o);
+\end{tikzpicture}
+\caption{Two-step aging flow with aging-aware Monte Carlo.}
+\label{fig:flow}
+\end{figure}
+The flow (Fig.~\ref{fig:flow}) mirrors commercial tools. A fresh simulation of the circuit under its mission profile records $V_{GS}$, $V_{DS}$ and $I_D$ of every transistor: the operating point for DC circuits, or one period of a transient for switching circuits. These are reduced to a BTI equivalent stress rate and an HCI age rate per device. For a chosen lifetime the models give each device's mean $\Delta V_{th}$ and mobility factor, which are written into the inner BSIM4 instance of each SKY130 subcircuit with ngspice's \texttt{alter} on \texttt{delvto} and \texttt{mulu0}, and the circuit is simulated again. In Monte Carlo, each run draws the kit's mismatch (\texttt{tt\_mm} corner) and, independently, each device's aging shift from the defect-centric distribution around its mean; the fresh and aged results of one run share the same mismatch draw. All runs here use 1000 samples, stress at \SI{85}{\celsius} for 10 years, and measurement at \SI{27}{\celsius}.
+
+\section{Test circuits}
+The inverter uses W/L of 2/0.15 (pMOS) and 1/0.15 (nMOS) in \si{\micro m}, drives \SI{10}{fF} at \SI{1.8}{V}, and toggles at \SI{500}{MHz} with a 50\,\% duty cycle for its whole life. The two-stage Miller op-amp has a pMOS input pair (10/0.5), an nMOS mirror load (2/1), a \SI{20}{\micro A} reference, $C_c=\SI{1}{pF}$, $R_z=\SI{3}{k\ohm}$ and $C_L=\SI{2}{pF}$. It is stressed as a unity-gain buffer at a \SI{0.5}{V} common mode; the AC loop is broken with a \SI{1}{GH} inductor. The bandgap reference uses SKY130 vertical PNPs in a 1:8 ratio, three pMOS mirrors (4/2), $R_1=\SI{10.8}{k\ohm}$, $R_2=\SI{113}{k\ohm}$ (ideal resistors) and a five-transistor OTA with a low-$V_t$ nMOS pair. It is stressed at its operating point.

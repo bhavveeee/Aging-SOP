@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-12T21:49:57",
+  "circuit": "miller_opamp",
+  "circuit_config": {
+    "pdk": "sky130",
+    "netlist": "opamp.sp",
+    "stress": {
+      "analysis": "op",
+      "temp_c": 85
+    },
+    "measure_temp_c": 27,
+    "analyses": [
+      {
+        "cmd": "op",
+        "measures": {
+          "vos": "let vos = v(out) - v(inp)",
+          "idd": "let idd = -i(vdd)"
+        }
+      },
+      {
+        "cmd": "ac dec 20 1 1g",
+        "measures": {
+          "a0": "meas ac a0 find vdb(out) at=10",
+          "ugb": "meas ac ugb when vdb(out)=0",
+          "phu": "meas ac phu find vp(out) when vdb(out)=0",
+          "pm": "let pm = 180 + phu*180/pi"
+        }
+      }
+    ],
+    "name": "miller_opamp"
+  },
+  "netlist": "* Two-stage Miller op-amp, SKY130 1.8 V, pMOS input pair, nMOS mirror load.\n* Common mode 0.5 V (pMOS pair needs |Vgs| ~ 1 V of headroom on 1.8 V).\n* Bias: unity-gain DC feedback through a 1 GH inductor (sets the operating point);\n* at AC the loop is open (inn grounded through 1 F), so AC = open-loop gain.\nVDD vdd 0 1.8\nIREF nb 0 dc 20u\nVINP inp 0 dc 0.5 ac 1\nXM8 nb nb vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=1\nXM5 tail nb vdd vdd sky130_fd_pr__pfet_01v8 W=8 L=1\nXM1 n1 inn tail vdd sky130_fd_pr__pfet_01v8 W=10 L=0.5\nXM2 n2 inp tail vdd sky130_fd_pr__pfet_01v8 W=10 L=0.5\nXM3 n1 n1 0 0 sky130_fd_pr__nfet_01v8 W=2 L=1\nXM4 n2 n1 0 0 sky130_fd_pr__nfet_01v8 W=2 L=1\nXM6 out n2 0 0 sky130_fd_pr__nfet_01v8 W=8 L=1\nXM7 out nb vdd vdd sky130_fd_pr__pfet_01v8 W=16 L=1\nCC n2 x 1p\nRZ x out 3k\nCL out 0 2p\nLFB out inn 1G\nCFB inn 0 1\n",
+  "params_file": "models/params/bound_lower.yaml",
+  "params_resolved": {
+    "stress_temp_c": 85,
+    "bti": {
+      "p": {
+        "enabled": true,
+        "vlaw": "exp_inv",
+        "C": 3.42,
+        "n": 0.28,
+        "Ea": 0.24,
+        "p": 0.24,
+        "l_ref": 1.3e-07,
+        "vref": 1.8,
+        "field_scaling": true,
+        "tox_ref": 2e-09,
+        "tox_dev": 4.23e-09,
+        "anchor": {
+          "dvth": 0.01016,
+          "seconds": 3000,
+          "vgs": 2.0,
+          "temp_c": 125,
+          "l_m": 1.3e-07
+        },
+        "A": 6.514192667281425
+      },
+      "n": {
+        "enabled": false,
+        "A": 0.0
+      }
+    },
+    "hci": {
+      "n": {
+        "enabled": true,
+        "B": 16.0,
+        "Ea": -0.2,
+        "n": 0.45,
+        "anchor": {
+          "dvth": 0.05,
+          "years": 20,
+          "vds": 1.788,
+          "temp_c": 27,
+          "id_per_w": 494.0
+        },
+        "mobility": {
+          "alpha": 5.0,
+          "m": 1.6,
+          "tox": 4.148e-09
+        },
+        "A": 1.886120493815597e-05
+      },
+      "p": {
+        "enabled": false,
+        "A": 0.0
+      }
+    },
+    "variability": {
+      "enabled": true,
+      "mode": "kaczer_scaled",
+      "eta_ref": 0.00475,
+      "eot_ref": 8e-10,
+      "area_ref": 6.3e-15,
+      "eot": {
+        "p": 4.23e-09,
+        "n": 4.148e-09
+      }
+    }
+  },
+  "years": [
+    1.0,
+    5.0,
+    10.0
+  ],
+  "mc_runs": 1000,
+  "mc_years": 10,
+  "seed": 11,
+  "pdk_root": "/root/pdks",
+  "ngspice": [
+    "******",
+    "** ngspice-42 : Circuit level simulation program",
+    "** Compiled with KLU Direct Linear Solver"
+  ],
+  "git_commit": [
+    "0ed897aa2266e1108ace13be97ab7c6cecff055b"
+  ],
+  "runtime_s": 605.6
+}
