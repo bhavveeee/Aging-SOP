@@ -19,9 +19,22 @@ analyses:
     measures:
       vmax: "meas dc vmax max v(vref)"
       vmin: "meas dc vmin min v(vref)"
-      tc: "let tc = (vmax-vmin)/(v(vref)[13]*165)*1e6"
+      tc: "let tc = (vmax-vmin)/((vmax+vmin)/2*165)*1e6"
   - cmd: "dc vdd 1.6 2.0 0.02"
     measures:
       v1: "meas dc v1 find v(vref) at=1.62"
       v2: "meas dc v2 find v(vref) at=1.98"
       lnreg: "let lnreg = (v2-v1)/0.36*1e3"
+
+# Monte Carlo uses a lighter set (each run is fresh + aged): operating point
+# and a coarser temperature sweep; line regulation only in the nominal runs.
+mc_analyses:
+  - cmd: "op"
+    measures:
+      vout: "let vout = v(vref)"
+      idd: "let idd = -i(vdd)"
+  - cmd: "dc temp -40 125 15"
+    measures:
+      vmax: "meas dc vmax max v(vref)"
+      vmin: "meas dc vmin min v(vref)"
+      tc: "let tc = (vmax-vmin)/((vmax+vmin)/2*165)*1e6"

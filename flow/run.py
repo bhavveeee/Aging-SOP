@@ -45,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--mc", type=int, default=0, help="Monte Carlo runs (0 = skip)")
     ap.add_argument("--mc-years", type=float, default=10)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--workers", type=int, default=4, help="parallel ngspice sessions for Monte Carlo")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
 
@@ -70,10 +71,12 @@ def main(argv=None):
     for k, v in nominal.items():
         print(k, {m: f"{x:.4g}" for m, x in v.items()})
 
+    failed = []
     if a.mc:
         mc_sh = age.mean_shifts(st, p, a.mc_years)
-        rows = montecarlo.run(cfg, devices, mc_sh, p, a.mc, a.seed)
+        rows, failed = montecarlo.run(cfg, devices, mc_sh, p, a.mc, a.seed, workers=a.workers)
         write_csv(os.path.join(out, "montecarlo.csv"), rows)
+        print(f"Monte Carlo: {a.mc - len(failed)} of {a.mc} runs completed; failed runs: {failed}")
 
     def ver(cmd):
         try:
@@ -85,7 +88,7 @@ def main(argv=None):
         "date": datetime.datetime.now().isoformat(timespec="seconds"),
         "circuit": cfg["name"], "circuit_config": {k: v for k, v in cfg.items() if k != "netlist_text"},
         "netlist": cfg["netlist_text"], "params_file": a.params, "params_resolved": p,
-        "years": a.years, "mc_runs": a.mc, "mc_years": a.mc_years, "seed": a.seed,
+        "years": a.years, "mc_runs": a.mc, "mc_failed_runs": failed if a.mc else [], "mc_years": a.mc_years, "seed": a.seed,
         "pdk_root": spice.PDK_ROOT, "ngspice": ver(["ngspice", "-v"]),
         "git_commit": ver(["git", "rev-parse", "HEAD"]), "runtime_s": round(time.time() - t0, 1),
     }
