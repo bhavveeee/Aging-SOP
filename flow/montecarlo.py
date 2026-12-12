@@ -62,7 +62,7 @@ def _run_block(args):
     return got, []
 
 
-def run(cfg, devices, mean_sh, params, n_runs, seed, chunk=50, workers=4, chunk_timeout=600):
+def run(cfg, devices, mean_sh, params, n_runs, seed, chunk=50, workers=4, chunk_timeout=300):
     analyses = cfg.get("mc_analyses", cfg["analyses"])
     jobs = [(cfg, devices, mean_sh, params, s, min(s + chunk, n_runs), seed, analyses, chunk_timeout)
             for s in range(0, n_runs, chunk)]
