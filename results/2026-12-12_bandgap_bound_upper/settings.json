@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-13T01:29:47",
+  "circuit": "bandgap",
+  "circuit_config": {
+    "pdk": "sky130",
+    "netlist": "bandgap.sp",
+    "stress": {
+      "analysis": "op",
+      "temp_c": 85
+    },
+    "measure_temp_c": 27,
+    "analyses": [
+      {
+        "cmd": "op",
+        "measures": {
+          "vout": "let vout = v(vref)",
+          "idd": "let idd = -i(vdd)"
+        }
+      },
+      {
+        "cmd": "dc temp -40 125 5",
+        "measures": {
+          "vmax": "meas dc vmax max v(vref)",
+          "vmin": "meas dc vmin min v(vref)",
+          "tc": "let tc = (vmax-vmin)/((vmax+vmin)/2*165)*1e6"
+        }
+      },
+      {
+        "cmd": "dc vdd 1.6 2.0 0.02",
+        "measures": {
+          "v1": "meas dc v1 find v(vref) at=1.62",
+          "v2": "meas dc v2 find v(vref) at=1.98",
+          "lnreg": "let lnreg = (v2-v1)/0.36*1e3"
+        }
+      }
+    ],
+    "mc_analyses": [
+      {
+        "cmd": "op",
+        "measures": {
+          "vout": "let vout = v(vref)",
+          "idd": "let idd = -i(vdd)"
+        }
+      },
+      {
+        "cmd": "dc temp -40 125 15",
+        "measures": {
+          "vmax": "meas dc vmax max v(vref)",
+          "vmin": "meas dc vmin min v(vref)",
+          "tc": "let tc = (vmax-vmin)/((vmax+vmin)/2*165)*1e6"
+        }
+      }
+    ],
+    "name": "bandgap"
+  },
+  "netlist": "* Bandgap reference, SKY130 1.8 V. PTAT current from Q1 (1x) / Q2 (8x) and R1,\n* mirrored by MP1-MP3; VREF = VEB(Q3) + (R2/R1) * VT * ln(8).\n* OTA (lvt nMOS pair, pMOS mirror load) forces V(A) = V(B).\n* Resistors are ideal (no TC), so the temperature curve comes from the devices only.\n.param r1val=10.8k r2val=113k\nVDD vdd 0 1.8\n* mirrors\nXMP1 a g vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2\nXMP2 b g vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2\nXMP3 vref g vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=2\n* bipolars (collector base emitter)\nXQ1 0 0 a sky130_fd_pr__pnp_05v5_W3p40L3p40\nXQ2 0 0 e2 sky130_fd_pr__pnp_05v5_W3p40L3p40 m=8\nXQ3 0 0 e3 sky130_fd_pr__pnp_05v5_W3p40L3p40\nR1 b e2 {r1val}\nR2 vref e3 {r2val}\n* OTA: in+ = b (diode side), in- = a, output g\nIREF vdd nbn dc 10u\nXMN7 nbn nbn 0 0 sky130_fd_pr__nfet_01v8 W=2 L=2\nXMN6 tl nbn 0 0 sky130_fd_pr__nfet_01v8 W=2 L=2\nXMN1 d1 b tl 0 sky130_fd_pr__nfet_01v8_lvt W=4 L=1\nXMN2 g a tl 0 sky130_fd_pr__nfet_01v8_lvt W=4 L=1\nXMP4 d1 d1 vdd vdd sky130_fd_pr__pfet_01v8 W=2 L=1\nXMP5 g d1 vdd vdd sky130_fd_pr__pfet_01v8 W=2 L=1\nCC g vdd 2p\n.nodeset v(g)=0.8\n",
+  "params_file": "models/params/bound_upper.yaml",
+  "params_resolved": {
+    "stress_temp_c": 85,
+    "bti": {
+      "p": {
+        "enabled": true,
+        "vlaw": "exp_inv",
+        "C": 3.42,
+        "n": 0.28,
+        "Ea": 0.24,
+        "p": 0.24,
+        "l_ref": 1.3e-07,
+        "vref": 1.8,
+        "field_scaling": false,
+        "tox_ref": 2e-09,
+        "tox_dev": 4.23e-09,
+        "anchor": {
+          "dvth": 0.01016,
+          "seconds": 3000,
+          "vgs": 2.0,
+          "temp_c": 125,
+          "l_m": 1.3e-07
+        },
+        "A": 6.514192667281425
+      },
+      "n": {
+        "enabled": false,
+        "A": 0.0
+      }
+    },
+    "hci": {
+      "n": {
+        "enabled": true,
+        "B": 16.0,
+        "Ea": -0.2,
+        "n": 0.45,
+        "anchor": {
+          "dvth": 0.05,
+          "years": 20,
+          "vds": 1.49,
+          "temp_c": 27,
+          "id_per_w": 321.7
+        },
+        "mobility": {
+          "alpha": 5.0,
+          "m": 1.6,
+          "tox": 4.148e-09
+        },
+        "A": 5.118715023433543e-05
+      },
+      "p": {
+        "enabled": false,
+        "A": 0.0
+      }
+    },
+    "variability": {
+      "enabled": true,
+      "mode": "kaczer_scaled",
+      "eta_ref": 0.00475,
+      "eot_ref": 8e-10,
+      "area_ref": 6.3e-15,
+      "eot": {
+        "p": 4.23e-09,
+        "n": 4.148e-09
+      }
+    }
+  },
+  "years": [
+    1.0,
+    5.0,
+    10.0
+  ],
+  "mc_runs": 1000,
+  "mc_failed_runs": [],
+  "mc_years": 10,
+  "seed": 13,
+  "pdk_root": "/root/pdks",
+  "ngspice": [
+    "******",
+    "** ngspice-42 : Circuit level simulation program",
+    "** Compiled with KLU Direct Linear Solver"
+  ],
+  "git_commit": [
+    "4bc3abf8b735d1dc78bc1a06ccd139153a941d73"
+  ],
+  "runtime_s": 549.2
+}
