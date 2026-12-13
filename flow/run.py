@@ -43,6 +43,8 @@ def main(argv=None):
     ap.add_argument("--params", required=True)
     ap.add_argument("--years", type=float, nargs="+", default=[1, 5, 10])
     ap.add_argument("--mc", type=int, default=0, help="Monte Carlo runs (0 = skip)")
+    ap.add_argument("--chunk", type=int, default=50, help="MC runs per ngspice session")
+    ap.add_argument("--chunk-timeout", type=float, default=300, help="seconds per chunk before it is split")
     ap.add_argument("--mc-years", type=float, default=10)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--workers", type=int, default=4, help="parallel ngspice sessions for Monte Carlo")
@@ -74,7 +76,8 @@ def main(argv=None):
     failed = []
     if a.mc:
         mc_sh = age.mean_shifts(st, p, a.mc_years)
-        rows, failed = montecarlo.run(cfg, devices, mc_sh, p, a.mc, a.seed, workers=a.workers)
+        rows, failed = montecarlo.run(cfg, devices, mc_sh, p, a.mc, a.seed, chunk=a.chunk, workers=a.workers,
+                                         chunk_timeout=a.chunk_timeout)
         write_csv(os.path.join(out, "montecarlo.csv"), rows)
         print(f"Monte Carlo: {a.mc - len(failed)} of {a.mc} runs completed; failed runs: {failed}")
 
