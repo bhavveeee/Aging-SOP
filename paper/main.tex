@@ -13,14 +13,17 @@ Birla Institute of Technology and Science, Pilani, Rajasthan, India}}
 \maketitle
 
 \begin{abstract}
-%ABSTRACT%
+Open process kits such as SKY130 ship no aging models, and ngspice has no aging analysis, so designers using them cannot check a 10-year lifetime. This paper presents a two-step stress and age flow for ngspice in which every BTI and HCI constant is taken from a published measurement. Because those measurements come from other processes, the constants are transferred to SKY130 in two ways, giving a lower and an upper bound. A defect-centric spread of aging is drawn on top of the kit's mismatch, so a 1000-run Monte Carlo gives the distribution of drift. After 10 years at \SI{85}{\celsius}, the pMOS threshold shifts by \SIrange{9}{77}{mV} in an inverter and the rising delay grows by 1.0\,\% to 9.3\,\%. In a two-stage op-amp and a bandgap reference, matched devices age alike in the nominal circuit, so offset and reference voltage move by only \SI{85}{\micro V} and \SI{0.8}{mV}. Across Monte Carlo samples, however, the per-run drift has a standard deviation of up to \SI{1.6}{mV} and \SI{13}{mV}, about 20 and 16 times larger. Aging of matched analog circuits must therefore be simulated together with mismatch.
 \end{abstract}
 
 \begin{IEEEkeywords}
 Aging, NBTI, hot-carrier injection, analog circuits, Monte Carlo, SKY130, ngspice, reliability.
 \end{IEEEkeywords}
 
-%BODY%
+\input{sec_methods}
+\input{sec_results}
+\input{sec_discussion}
+\input{sec_conclusion}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

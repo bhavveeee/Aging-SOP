@@ -1,0 +1,47 @@
+\section{Results}
+Table~\ref{tab:nom} lists the nominal circuits (no mismatch) fresh and after 10 years, and Table~\ref{tab:mc} the 1000-run Monte Carlo. For each run, the drift is the aged value minus the fresh value of that same run, so mismatch cancels and only aging and its spread remain.
+
+\begin{table}[t]
+\centering
+\caption{Nominal circuits, fresh and after 10 years at \SI{85}{\celsius} (measured at \SI{27}{\celsius}).}
+\label{tab:nom}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tab_nominal.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{1000-run Monte Carlo: fresh mean $\pm$ s.d., per-run 10-year drift (mean $\pm$ s.d.) for both bounds, and the share (\%) of aged runs outside the fresh mean $\pm3\sigma$ (lower/upper).}
+\label{tab:mc}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\input{tab_mc.tex}
+\end{table}
+
+\subsection{Inverter}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_inverter.pdf}
+\caption{Inverter. Left: mean $|\Delta V_{th}|$ of the pMOS (BTI) and nMOS (HCI) against stress time. Right: tPLH over 1000 Monte Carlo runs, fresh and after 10 years.}
+\label{fig:inv}
+\end{figure}
+The pMOS gate is negatively biased for 52\,\% of each period, and after 10 years its threshold has moved by \SI{9.3}{mV} (lower bound) to \SI{77.1}{mV} (upper bound) (Fig.~\ref{fig:inv}). Because the shift grows as $t^{0.28}$, about half of the upper-bound value (\SI{40.5}{mV}) is already there after one year. HCI moves the nMOS threshold by only \SIrange{1.8}{4.9}{mV}, since the nMOS sees a high $V_{DS}$ and a high current together only during the output transitions. Accordingly, tPLH rises by 1.0\,\% to 9.3\,\% while tPHL rises by at most 0.5\,\%, and the switching point falls from 869.8 to \SI{846.7}{mV} in the upper bound.
+
+In the upper bound the mean tPLH drift of \SI{4.03}{ps} is four times the fresh mismatch spread (\SI{1.00}{ps}), and 80\,\% of aged runs lie outside the fresh $\pm3\sigma$ window. The spread also grows: the standard deviation of tPLH rises from 1.00 to \SI{1.27}{ps}, because devices with the same stress age by different amounts. In the lower bound the drift is smaller than the mismatch spread and only 0.9\,\% of runs leave the window.
+
+\subsection{Two-stage op-amp}
+In the op-amp, the pMOS bias, tail and output-load devices share one gate bias and shift by \SIrange{1.6}{29.6}{mV}; the input pair shifts by \SIrange{0.5}{19.3}{mV}. The nMOS devices work at low $V_{DS}$ or low current density, so HCI stays below \SI{0.1}{mV}. In the upper bound the supply current drops by 1.2\,\% and the unity-gain bandwidth by 3.0\,\%. Gain and phase margin barely change.
+
+The offset behaves differently. In the nominal circuit the two input devices shift by nearly the same amount, so the offset changes by only \SI{85}{\micro V}. In Monte Carlo, each input device holds its own number of defects, and the per-run offset drift has a standard deviation of \SI{1.59}{mV}, with the largest at \SI{5.5}{mV} (Fig.~\ref{fig:oabg}, left). This is a third of the fresh offset spread (\SI{5.14}{mV}) and nearly 20 times the nominal drift. A nominal aging run, which is what most flows report, would miss it entirely.
+
+\subsection{Bandgap reference}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_opamp_bandgap.pdf}
+\caption{Per-run 10-year drift over 1000 Monte Carlo runs: op-amp offset (left) and bandgap VREF (right). Dashed lines: drift of the nominal circuit.}
+\label{fig:oabg}
+\end{figure}
+In the bandgap, the three mirror pMOS shift by \SIrange{1.0}{21.4}{mV} and the OTA load pMOS by \SIrange{0.5}{17.5}{mV}. Matched devices shift equally in the nominal circuit, so VREF moves by under \SI{1}{mV}. The temperature coefficient rises by 4 to \SI{5}{ppm/\celsius} in both bounds, which corresponds to a change of under \SI{1}{mV} in the shape of the VREF-temperature curve, and line regulation worsens from 34.1 to \SI{40.0}{mV/V} in the upper bound.
+
+As with the op-amp, Monte Carlo shows a much larger effect. The per-run VREF drift has a standard deviation of \SI{2.5}{mV} (lower bound) to \SI{13.1}{mV} (upper bound), up to \SI{52}{mV} in the worst run, against \SI{-0.8}{mV} for the nominal circuit (Fig.~\ref{fig:oabg}, right). The OTA offset and mirror mismatch appear at the output multiplied by about $R_2/R_1$, and so does their drift. The fresh spread (\SI{52.8}{mV}) shows the circuit would need trimming in any case; the drift after trimming, however, cannot be trimmed out at test time, and in the upper bound it is a quarter of the fresh spread.

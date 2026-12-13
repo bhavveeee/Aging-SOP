@@ -49,3 +49,15 @@ Open questions to ask next time:
 - His ask: how to do aging on an inverter schematic in Cadence, from the ADE L window, "just like we have Monte Carlo we can have reliability analysis as well". "If this can be figured out then it's great."
 - His own circuit is shared only on campus (January).
 - Call planned for 10 Dec. Findings and steps: docs/cadence_access.md, section "Where reliability (aging) analysis is in Cadence".
+
+## 13 Dec 2026 (update 2, prepared)
+
+Everything from the agreed plan except Cadence is done in the open SKY130 flow: HCI model added (sources in models/README.md), Miller op-amp and bandgap added, 1000-run aging Monte Carlo for all three circuits in both bounds, 4-page paper draft (paper/main.pdf). Report: docs/reports/SOP_update2_Bhavya_Agarwal.pdf.
+
+Main finding: nominal aging of matched circuits shows almost no drift (op-amp offset +0.085 mV, bandgap VREF -0.8 mV), but the per-run drift in Monte Carlo has an sd of 1.6 mV and 13 mV (upper bound).
+
+Pending:
+
+- [ ] Olab login refused for 2023A3PS0332P: ask Ravi Kumar Saini to reset/re-enable.
+- [ ] Cadence inverter aging in ADE, then aging + Monte Carlo, compare with the open flow.
+- [ ] Ask Prof. Kumar: paper venue; whether to submit before the Cadence comparison; his circuit in January.

@@ -31,6 +31,11 @@ def load(date, circuit, bound):
             "stress": json.load(open(os.path.join(d, "stress.json")))}
 
 
+def mm(txt):
+    """Typeset a leading minus sign as a math minus."""
+    return txt.replace(" -", " $-$").replace("& -", "& $-$")
+
+
 def mc_stats(data, metric, scale):
     f = data["mc"][f"fresh_{metric}"] * scale
     a = data["mc"][f"aged_{metric}"] * scale
@@ -40,7 +45,9 @@ def mc_stats(data, metric, scale):
     return {"n": int(ok.sum()), "fresh_mean": f.mean(), "fresh_sd": f.std(), "aged_mean": a.mean(),
             "aged_sd": a.std(), "out3s_fresh": float(np.mean((f < lo) | (f > hi)) * 100),
             "out3s_aged": float(np.mean((a < lo) | (a > hi)) * 100),
-            "sd_ratio": a.std() / f.std(), "fresh": f, "aged": a}
+            "sd_ratio": a.std() / f.std(), "drift_mean": (a - f).mean(), "drift_sd": (a - f).std(),
+            "drift_absmax": np.abs(a - f).max(), "drift_p99": np.percentile(np.abs(a - f), 99),
+            "fresh": f, "aged": a}
 
 
 def main():
@@ -63,22 +70,27 @@ def main():
     ax[1].hist(s["fresh"], 40, alpha=0.55, color="#8c8c8c", label="fresh")
     ax[0].set(xlabel="years at 85 C", ylabel="|dVth| (mV)")
     ax[1].set(xlabel="tPLH (ps)", ylabel="runs")
-    ax[0].legend(fontsize=5.5)
+    ax[0].set_ylim(0, 90)
+    ax[0].legend(fontsize=5, loc="lower right", bbox_to_anchor=(1, 0.13), handlelength=1.8)
     ax[1].legend(fontsize=5.5)
     for x in ax:
         x.grid(alpha=0.3)
     fig.savefig(os.path.join(HERE, "fig_inverter.pdf"))
     fig.savefig(os.path.join(HERE, "fig_inverter.png"), dpi=200)
 
-    # Fig. 3: op-amp offset and bandgap Vref distributions
+    # Fig. 3: per-run 10-year drift (aged - fresh, same mismatch draw) of op-amp Vos and bandgap VREF,
+    # with the drift of the nominal (no-mismatch) circuit marked
     fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.7), constrained_layout=True)
-    for i, (c, m, sc, xl) in enumerate([("miller_opamp", "vos", 1e3, "op-amp Vos (mV)"),
-                                         ("bandgap", "vout", 1e3, "bandgap VREF (mV)")]):
+    for i, (c, m, sc, xl) in enumerate([("miller_opamp", "vos", 1e3, "op-amp $\\Delta$Vos (mV)"),
+                                         ("bandgap", "vout", 1e3, "bandgap $\\Delta$VREF (mV)")]):
+        su_ = mc_stats(D[(c, "upper")], m, sc)
+        bins = np.linspace(*np.percentile(su_["aged"] - su_["fresh"], [0, 100]), 50)
         for b, lab, col in BOUNDS:
-            s = mc_stats(D[(c, b)], m, sc)
-            ax[i].hist(s["aged"], 40, alpha=0.5, color=col, label=f"10 y, {lab}")
-        ax[i].hist(s["fresh"], 40, alpha=0.5, color="#8c8c8c", label="fresh")
-        ax[i].set(xlabel=xl, ylabel="runs")
+            s_ = mc_stats(D[(c, b)], m, sc)
+            ax[i].hist(s_["aged"] - s_["fresh"], bins, alpha=0.6, color=col, label=lab)
+            nom = D[(c, b)]["nom"]
+            ax[i].axvline((nom["10y"][m] - nom["fresh"][m]) * sc, color=col, ls="--", lw=0.8)
+        ax[i].set(xlabel=xl, ylabel="runs", yscale="log")
         ax[i].legend(fontsize=5.5)
         ax[i].grid(alpha=0.3)
     fig.savefig(os.path.join(HERE, "fig_opamp_bandgap.pdf"))
@@ -98,20 +110,25 @@ def main():
         fr, l10, u10 = lo["fresh"][m] * sc, lo["10y"][m] * sc, up["10y"][m] * sc
         numbers[f"nom_{c}_{m}"] = {"fresh": fr, "lower_10y": l10, "upper_10y": u10}
         lines.append(f"{names[c]} & {lab} & {fmt % fr} & {fmt % l10} & {fmt % u10} \\\\")
-    open(os.path.join(HERE, "tab_nominal.tex"), "w").write("\n".join(lines) + "\n")
+    open(os.path.join(HERE, "tab_nominal.tex"), "w").write(
+        "\\begin{tabular}{llrrr}\n\\toprule\nCircuit & Metric & Fresh & Lower & Upper\\\\\n\\midrule\n"
+        + mm("\n".join(lines)) + "\n\\bottomrule\n\\end{tabular}\n")
 
-    # Table: Monte Carlo
-    mrows = [("inverter", "tplh", 1e12, "Inv. tPLH (ps)", "%.2f"), ("miller_opamp", "vos", 1e3, "Op-amp Vos (mV)", "%.2f"),
-             ("miller_opamp", "ugb", 1e-6, "Op-amp UGB (MHz)", "%.2f"),
-             ("bandgap", "vout", 1e3, "BG VREF (mV)", "%.1f")]
+    # Table: Monte Carlo. Fresh spread, per-run 10-year drift (mean, sd) for both bounds, and the share
+    # of aged runs outside the fresh mean +/- 3 sd.
+    mrows = [("inverter", "tplh", 1e12, "Inv. tPLH (ps)", "%.2f"), ("miller_opamp", "vos", 1e3, "OA Vos (mV)", "%.2f"),
+             ("miller_opamp", "ugb", 1e-6, "OA UGB (MHz)", "%.2f"),
+             ("bandgap", "vout", 1e3, "BG VREF (mV)", "%.1f"), ("bandgap", "tc", 1, "BG TC (ppm/C)", "%.1f")]
     lines = []
     for c, m, sc, lab, fmt in mrows:
         sl, su = mc_stats(D[(c, "lower")], m, sc), mc_stats(D[(c, "upper")], m, sc)
-        numbers[f"mc_{c}_{m}"] = {k: {kk: vv for kk, vv in s.items() if kk not in ("fresh", "aged")} for k, s in (("lower", sl), ("upper", su))}
-        lines.append(f"{lab} & {fmt % sl['fresh_mean']} $\\pm$ {fmt % sl['fresh_sd']} & "
-                     f"{fmt % sl['aged_mean']} $\\pm$ {fmt % sl['aged_sd']} & {fmt % su['aged_mean']} $\\pm$ {fmt % su['aged_sd']} & "
+        numbers[f"mc_{c}_{m}"] = {k: {kk: vv for kk, vv in s_.items() if kk not in ("fresh", "aged")} for k, s_ in (("lower", sl), ("upper", su))}
+        lines.append(f"{lab} & {fmt % su['fresh_mean']} $\\pm$ {fmt % su['fresh_sd']} & "
+                     f"{fmt % sl['drift_mean']} $\\pm$ {fmt % sl['drift_sd']} & {fmt % su['drift_mean']} $\\pm$ {fmt % su['drift_sd']} & "
                      f"{sl['out3s_aged']:.1f} / {su['out3s_aged']:.1f} \\\\")
-    open(os.path.join(HERE, "tab_mc.tex"), "w").write("\n".join(lines) + "\n")
+    open(os.path.join(HERE, "tab_mc.tex"), "w").write(
+        "\\begin{tabular}{lrrrr}\n\\toprule\nMetric & Fresh & Drift, lower & Drift, upper & Out (\\%)\\\\\n\\midrule\n"
+        + mm("\n".join(lines)) + "\n\\bottomrule\n\\end{tabular}\n")
 
     # per-device shifts at 10 y (upper/lower) for the text
     for c in ("inverter", "miller_opamp", "bandgap"):

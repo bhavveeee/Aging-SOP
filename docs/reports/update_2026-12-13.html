@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm 14mm}body{font-family:"DejaVu Serif",Georgia,serif;font-size:9.7pt;line-height:1.3;color:#111}
+h1{font-size:15pt;margin:0 0 4pt}h1+p{color:#444;margin-top:0}h2{font-size:11.5pt;margin:9pt 0 3pt;border-bottom:1px solid #ccc;padding-bottom:2pt}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:4pt 0}th,td{border:1px solid #bbb;padding:2.5pt 5pt;text-align:left}th{background:#f0f0f0}
+figure{margin:6pt 0}img{width:100%}figcaption{font-size:8.5pt;color:#444}ol{padding-left:18pt}li{margin:2pt 0}p{margin:4pt 0}</style></head><body><h1>SOP update 2: op-amp, bandgap and hot-carrier aging, with 1000-run aging Monte Carlo</h1>
+<p>Bhavya Agarwal (2023A3PS0332P), Study Oriented Project, Sem II 2026-27. Supervisor: Prof. Prashant Kumar. 13 Dec 2026.</p>
+<h2>Summary</h2>
+<p>The plan we agreed on 8 Dec was: inverter first, 10-year aging, then aging with Monte Carlo (1000 runs), then an op-amp and a bandgap. All of that is now done in the open SKY130 flow. Since update 1, I have added:</p>
+<ol>
+<li>Hot-carrier injection (HCI) for nMOS, with every constant taken from a published source.</li>
+<li>A two-stage Miller op-amp and a bandgap reference.</li>
+<li>1000-run aging Monte Carlo for all three circuits, in two bounds (lower and upper).</li>
+<li>A 4-page draft paper (IEEE conference format) with these results.</li>
+</ol>
+<p>Only the Cadence part is left (details at the end).</p>
+<h2>HCI model and its sources</h2>
+<p>Form: Takeda and Hu age model, dVth = A [ (Id/W) exp(-B/Vds) t ]^n.</p>
+<ol>
+<li>B = 16 V and activation energy -0.2 eV: JPL Publication 08-5 (White and Bernstein, 2008), Eq. 5.7 and Table 5.1, 0.13 um example.</li>
+<li>Time exponent n = 0.45 and mobility loss mu = mu0/(1 + 5 Nit)^1.6: Wang et al., CICC 2007.</li>
+<li>Size of the shift: Fermilab data on a 130 nm, 1.5 V nMOS (Hoff et al., 2015). For a 20-year life at the worst bias Vgs = Vds, with end of life at 50 mV Vth shift (or 10 % Id or gm loss), Vds must stay at or below 1.49 V. So 50 mV after 20 years at 1.49 V is used as the anchor.</li>
+<li>Transfer to SKY130 nfet_01v8: upper bound at the same 1.49 V; lower bound at the same fraction of the supply (1.788 V at 1.8 V).</li>
+</ol>
+<h2>Circuits</h2>
+<ol>
+<li>Inverter: as in update 1 (2/0.15 pMOS, 1/0.15 nMOS, 10 fF, 500 MHz, 50 % duty).</li>
+<li>Two-stage Miller op-amp: pMOS input pair 10/0.5, 20 uA reference, Cc 1 pF, Rz 3 kohm, CL 2 pF. Fresh: offset 0.50 mV, gain 71.7 dB, UGB 21.7 MHz, phase margin 67.5 deg, 119 uA.</li>
+<li>Bandgap reference: SKY130 vertical PNPs (1:8), R1 10.8 kohm, R2 113 kohm, five-transistor OTA. Fresh: VREF 1.275 V, TC 37.6 ppm/C (-40 to 125 C), line regulation 34 mV/V, 32 uA.</li>
+</ol>
+<p>All stressed for 10 years at 85 C, measured at 27 C.</p>
+<h2>Results after 10 years (nominal circuit, no mismatch)</h2>
+<table>
+<thead>
+<tr>
+<th>Circuit</th>
+<th>Metric</th>
+<th>Fresh</th>
+<th>Lower bound</th>
+<th>Upper bound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inverter</td>
+<td>tPLH (ps)</td>
+<td>43.28</td>
+<td>43.72</td>
+<td>47.32</td>
+</tr>
+<tr>
+<td>Inverter</td>
+<td>tPHL (ps)</td>
+<td>35.99</td>
+<td>36.07</td>
+<td>36.16</td>
+</tr>
+<tr>
+<td>Op-amp</td>
+<td>Offset (mV)</td>
+<td>0.501</td>
+<td>0.500</td>
+<td>0.586</td>
+</tr>
+<tr>
+<td>Op-amp</td>
+<td>UGB (MHz)</td>
+<td>21.71</td>
+<td>21.69</td>
+<td>21.05</td>
+</tr>
+<tr>
+<td>Op-amp</td>
+<td>Phase margin (deg)</td>
+<td>67.5</td>
+<td>67.5</td>
+<td>68.0</td>
+</tr>
+<tr>
+<td>Bandgap</td>
+<td>VREF (mV)</td>
+<td>1274.5</td>
+<td>1274.5</td>
+<td>1273.7</td>
+</tr>
+<tr>
+<td>Bandgap</td>
+<td>TC (ppm/C)</td>
+<td>37.6</td>
+<td>42.0</td>
+<td>41.9</td>
+</tr>
+<tr>
+<td>Bandgap</td>
+<td>Line reg. (mV/V)</td>
+<td>34.1</td>
+<td>33.7</td>
+<td>40.0</td>
+</tr>
+</tbody>
+</table>
+<p>Largest Vth shifts (upper bound): inverter pMOS 77 mV, op-amp bias/tail/load pMOS 30 mV, op-amp input pair 19 mV, bandgap mirror pMOS 21 mV. HCI in the nMOS stays below 5 mV in the inverter and below 0.1 mV in the op-amp and bandgap.</p>
+<h2>Aging with Monte Carlo (1000 runs each)</h2>
+<p>For each run, the drift is the aged value minus the fresh value of the same run, so mismatch cancels out and only aging and its spread remain.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Fresh (mean, sd)</th>
+<th>10-year drift, lower (mean, sd)</th>
+<th>10-year drift, upper (mean, sd)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inverter tPLH (ps)</td>
+<td>43.29, 1.00</td>
+<td>0.45, 0.15</td>
+<td>4.03, 0.54</td>
+</tr>
+<tr>
+<td>Op-amp offset (mV)</td>
+<td>0.34, 5.14</td>
+<td>-0.01, 0.27</td>
+<td>0.03, 1.59</td>
+</tr>
+<tr>
+<td>Op-amp UGB (MHz)</td>
+<td>21.70, 0.24</td>
+<td>-0.02, 0.02</td>
+<td>-0.66, 0.09</td>
+</tr>
+<tr>
+<td>Bandgap VREF (mV)</td>
+<td>1276.0, 52.8</td>
+<td>-0.2, 2.5</td>
+<td>-1.1, 13.1</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="fig_drift.png" style="width:72%"><figcaption>Per-run 10-year drift over 1000 Monte Carlo runs: op-amp offset (left) and bandgap VREF (right). Dashed lines: drift of the nominal circuit.</figcaption></figure>
+<p>Main finding: in the op-amp and the bandgap, matched transistors age by the same amount in the nominal circuit, so the nominal run shows almost no change (offset +0.085 mV, VREF -0.8 mV). With Monte Carlo, each transistor ages by its own amount, and the per-run drift has a standard deviation of 1.6 mV for the offset (worst run 5.5 mV) and 13 mV for VREF (worst run 52 mV) in the upper bound. So a nominal aging run underestimates the drift of matched analog circuits by more than 10 times, and aging has to be run together with Monte Carlo, as you suggested on 8 Dec.</p>
+<p>In the inverter, the upper-bound delay drift (4.0 ps) is four times the fresh mismatch spread, and 80 % of aged runs fall outside the fresh 3-sigma window.</p>
+<h2>Limits</h2>
+<ol>
+<li>Constants come from other 130 nm processes, which is why both bounds are given.</li>
+<li>NBTI recovery is not modelled (overestimates aging in switching circuits).</li>
+<li>PBTI and pMOS HCI are not included; bandgap resistors are ideal.</li>
+<li>2 of the 1000 inverter runs (lower bound) did not converge in ngspice and are left out.</li>
+</ol>
+<p>Code, settings, raw results and the paper draft: github.com/bhavveeee/Aging-SOP (paper/main.pdf).</p>
+<h2>Cadence status (pending)</h2>
+<ol>
+<li>Off-campus VPN works (FortiClient settings from the IT mail, connected through openfortivpn), and the Olab server answers.</li>
+<li>The Olab login (username 2023A3PS0332P) is refused. I have to ask Ravi Kumar Saini sir to reset or re-enable the account.</li>
+<li>Once it works: inverter aging in ADE (reliability analysis, the menu location is noted in the repository), then aging with Monte Carlo, and a comparison with the open flow.</li>
+</ol>
+<h2>Questions for you</h2>
+<ol>
+<li>Which venue should we aim the paper at?</li>
+<li>Is the draft's framing (open-source flow, results as bounds, aging must be run with Monte Carlo) fine, or would you prefer it to wait for the Cadence comparison?</li>
+<li>Can your circuit be shared in January so that the flow can be run on it?</li>
+</ol></body></html>
