@@ -28,3 +28,7 @@ Format: `[date time] Prof:` / `[date time] Me:`; drafted replies not yet sent ar
 
 [14 Dec 11:07 AM] Me: Sure sir
 [14 Dec 11:07 AM] Me: Mailing him
+
+### Wed 16 Dec 2026 (email, not WhatsApp)
+
+Sent to Ravi Kumar Saini, CC Prof. Kumar, subject "Olab account for SOP under Prof. Prashant Kumar": asked for a new Olab account in my ID (earlier access, via Baibhav's account, has expired) and whether it works over the BITS VPN.

@@ -10,7 +10,7 @@ Log each meeting here the same day. Newest at the top.
 
 New action items:
 
-- [ ] Mail Ravi sir for Olab renewal, Prof. Kumar in CC. Also ask whether Olab is reachable over the BITS VPN.
+- [x] Mailed Ravi sir on 16 Dec for a new Olab account in my ID, Prof. Kumar in CC; also asked about VPN access. Waiting for reply.
 
 ## 9 Dec 2026 (WhatsApp)
 
