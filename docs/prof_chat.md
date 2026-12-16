@@ -14,3 +14,17 @@ Format: `[date time] Prof:` / `[date time] Me:`; drafted replies not yet sent ar
 ## Transcript
 
 (earlier messages summarised in meetings.md, 8-9 Dec 2026)
+
+### Sun 13 Dec 2026
+
+[13 Dec 1:13 PM] Me: Good afternoon sir
+[13 Dec 1:13 PM] Me: Everything apart from cadence I have done and played around a bit
+[13 Dec 1:14 PM] Me: I think my olab account is expired who should I mail for this?
+[13 Dec 2:56 PM] Prof (replying to the Olab question): For olab account talk to Ravi
+[13 Dec 2:56 PM] Prof: ravi.saini@pilani.bits-pilani.ac.in
+[13 Dec 2:56 PM] Prof: Keep me in cc
+
+### Mon 14 Dec 2026
+
+[14 Dec 11:07 AM] Me: Sure sir
+[14 Dec 11:07 AM] Me: Mailing him

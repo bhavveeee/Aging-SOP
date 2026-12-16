@@ -2,6 +2,16 @@
 
 Log each meeting here the same day. Newest at the top.
 
+## 13-14 Dec 2026 (WhatsApp)
+
+- Told him everything except the Cadence part is done. The Olab account has expired.
+- Prof. Kumar: for the Olab account, mail Ravi Kumar Saini (ravi.saini@pilani.bits-pilani.ac.in) and keep him in CC.
+- Replied on 14 Dec: "Sure sir, mailing him".
+
+New action items:
+
+- [ ] Mail Ravi sir for Olab renewal, Prof. Kumar in CC. Also ask whether Olab is reachable over the BITS VPN.
+
 ## 9 Dec 2026 (WhatsApp)
 
 Sent update 1 (inverter aging demo PDF).
