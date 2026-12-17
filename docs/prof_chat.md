@@ -32,3 +32,8 @@ Format: `[date time] Prof:` / `[date time] Me:`; drafted replies not yet sent ar
 ### Wed 16 Dec 2026 (email, not WhatsApp)
 
 Sent to Ravi Kumar Saini, CC Prof. Kumar, subject "Olab account for SOP under Prof. Prashant Kumar": asked for a new Olab account in my ID (earlier access, via Baibhav's account, has expired) and whether it works over the BITS VPN.
+
+### Thu 17 Dec 2026 (email reply, Ravi Saini, CC Prof. Kumar)
+
+Ravi: Dear BHAVYA, Use server 56 instead 51
+(Server is now 172.20.4.56. No new credentials mentioned in the visible part.)

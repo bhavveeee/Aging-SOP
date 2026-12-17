@@ -1,5 +1,7 @@
 # Cadence access (BITS Pilani EEE, Olab)
 
+Server changed: Ravi Saini, 17 Dec 2026: "Use server 56 instead 51". The Olab server is now 172.20.4.56 (was 172.20.4.51, which timed out over VPN on 10 Dec).
+
 Source: "Olab - Login Information", Ravi Kumar Saini (EEE Technical Assistant), 18 Aug 2025.
 Cadence is provided through the ChipIN programme. Credentials are in that email; never put passwords in this repo.
 
@@ -8,7 +10,7 @@ Cadence is provided through the ChipIN programme. Credentials are in that email;
 From an Olab machine (campus network only; the server IP is a private campus address):
 
 ```
-ssh -X <ID number>@172.20.4.51
+ssh -X <ID number>@172.20.4.56
 mkdir cadence          # first time only
 cd cadence
 csh
@@ -33,7 +35,7 @@ On the MacBook:
 4. Install XQuartz (xquartz.org) so Virtuoso windows can show on the Mac. Log out and in once after installing.
 5. In the Mac Terminal, with the VPN on:
    ```
-   ssh -Y <ID number>@172.20.4.51
+   ssh -Y <ID number>@172.20.4.56
    ```
    then the same steps as "Start Virtuoso" above (csh, source the cshrc, virtuoso &). Use -Y on macOS; -X often fails there.
 6. If the Virtuoso windows are very slow over X11, ask the lab whether VNC or a remote desktop is available on the server.
@@ -48,7 +50,7 @@ On the MacBook:
   sudo openfortivpn sslpilani.bits-pilani.ac.in:10443 -u <Wi-Fi ID> --trusted-cert 761aa851e258df25e1320806f5c1a3680ac3ca38de40c547c0253b764a50436d
   ```
   (cert: CN=*.bits-pilani.ac.in, Sectigo ECC DV CA). Leave that window open; "Tunnel is up and running" gives 10.10.50.x.
-- Inside the tunnel the campus DNS 172.24.2.76 answers (about 700 ms round trip). The Olab server 172.20.4.51 port 22 timed out on 10 Dec: either the VPN account is not allowed into the lab subnet or the address has changed. Asked IT.
+- Inside the tunnel the campus DNS 172.24.2.76 answers (about 700 ms round trip). The Olab server 172.20.4.56 port 22 timed out on 10 Dec: either the VPN account is not allowed into the lab subnet or the address has changed. Asked IT.
 - With 700 ms latency, X11 forwarding of Virtuoso will be slow; prefer VNC if the lab offers it.
 
 ## Session 1 checklist: what can this install do for aging?

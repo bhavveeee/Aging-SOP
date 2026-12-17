@@ -2,6 +2,11 @@
 
 Log each meeting here the same day. Newest at the top.
 
+## 17 Dec 2026 (email, Ravi Saini, Prof. Kumar in CC)
+
+- Ravi sir: "Use server 56 instead 51". Olab server is now 172.20.4.56; updated docs/cadence_access.md.
+- [ ] Test over VPN: ssh -Y 2023A3PS0332P@172.20.4.56. If login fails, reply asking for the username and password.
+
 ## 13-14 Dec 2026 (WhatsApp)
 
 - Told him everything except the Cadence part is done. The Olab account has expired.
